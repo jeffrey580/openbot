@@ -226,6 +226,7 @@
     { "slug": "sanity", "version": "1.0.0", "featured": false },
     { "slug": "scrapecreators", "version": "1.0.0", "featured": false },
     { "slug": "searchatlas", "version": "1.0.0", "featured": false },
+    { "slug": "glimpse", "version": "1.0.0", "featured": false },
     { "slug": "semrush", "version": "1.0.0", "featured": false },
     { "slug": "seranking", "version": "1.0.0", "featured": false },
     { "slug": "servicem8", "version": "1.0.0", "featured": false },

@@ -1931,6 +1931,12 @@ export const messages = {
   "marketplace.plugin.searchatlas.prompt.lostRank": "คีย์เวิร์ดไหนของเว็บไซต์ฉันที่อันดับตกในสัปดาห์นี้",
   "marketplace.plugin.searchatlas.prompt.audit": "สรุปปัญหาสำคัญจากการตรวจสอบไซต์ล่าสุดของฉัน",
   "marketplace.plugin.searchatlas.prompt.outline": "ร่างโครงร่างโพสต์บล็อกเกี่ยวกับ SEO ท้องถิ่น",
+  "marketplace.plugin.glimpse.tagline": "Google Trends และปริมาณการค้นหา",
+  "marketplace.plugin.glimpse.description":
+    "Glimpse ช่วยให้เอเจนต์เปรียบเทียบคีย์เวิร์ด ดูรูปแบบตามฤดูกาล และประมาณปริมาณการค้นหาแยกตามประเทศได้ ลงชื่อเข้าใช้ผ่านเบราว์เซอร์ การใช้งานฟรีมีขีดจำกัดและระบบจะปิดคำขอแบบชำระเงินไว้โดยค่าเริ่มต้น",
+  "marketplace.plugin.glimpse.app": "ดูความสนใจในการค้นหาและปริมาณการค้นหาโดยประมาณด้วย Glimpse",
+  "marketplace.plugin.glimpse.prompt.coffee": "ความสนใจในการค้นหากาแฟในสหรัฐฯ สูงสุดเมื่อใด",
+  "marketplace.plugin.glimpse.prompt.pickleball": "ความสนใจในการค้นหาพิกเคิลบอลทั่วโลกเปลี่ยนไปอย่างไรในช่วงห้าปีที่ผ่านมา",
   "marketplace.plugin.semrush.tagline": "ข้อมูล SEO และทราฟฟิก",
   "marketplace.plugin.semrush.description":
     "Semrush ให้เอเจนต์อ่านข้อมูลคีย์เวิร์ด โดเมน แบ็กลิงก์ และทราฟฟิกด้วยบัญชี Semrush ของผู้ใช้ที่ลงชื่อเข้าใช้ คำขอใช้หน่วย API ของบัญชีนั้น",

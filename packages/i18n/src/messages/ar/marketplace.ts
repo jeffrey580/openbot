@@ -2054,6 +2054,13 @@ export const messages = {
   "marketplace.plugin.searchatlas.prompt.lostRank": "ما الكلمات المفتاحية لموقعي التي خسرت ترتيبها هذا الأسبوع؟",
   "marketplace.plugin.searchatlas.prompt.audit": "لخّص أهم المشكلات من أحدث تدقيق لموقعي.",
   "marketplace.plugin.searchatlas.prompt.outline": "اكتب مسودة مخطط لمقالة مدونة عن SEO المحلي.",
+  "marketplace.plugin.glimpse.tagline": "Google Trends وحجم البحث",
+  "marketplace.plugin.glimpse.description":
+    "يتيح Glimpse للوكلاء مقارنة الكلمات المفتاحية واكتشاف الأنماط الموسمية وتقدير حجم البحث حسب البلد. سجّل الدخول عبر المتصفح. الاستخدام المجاني محدود والطلبات المدفوعة معطّلة افتراضيًا.",
+  "marketplace.plugin.glimpse.app": "استكشف الاهتمام بالبحث وحجم البحث التقديري باستخدام Glimpse.",
+  "marketplace.plugin.glimpse.prompt.coffee": "متى يبلغ الاهتمام بالبحث عن القهوة ذروته في الولايات المتحدة؟",
+  "marketplace.plugin.glimpse.prompt.pickleball":
+    "كيف تغيّر الاهتمام بالبحث عن البيكل بول عالميًا خلال السنوات الخمس الماضية؟",
   "marketplace.plugin.semrush.tagline": "بيانات SEO والزيارات",
   "marketplace.plugin.semrush.description":
     "يتيح Semrush للوكلاء قراءة بيانات الكلمات المفتاحية والنطاقات والروابط الخلفية والزيارات بحساب Semrush الخاص بالمستخدم المسجّل. تستهلك الطلبات وحدات API الخاصة بذلك الحساب.",

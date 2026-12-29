@@ -2201,6 +2201,13 @@ export const messages = {
     "Które słowa kluczowe mojej strony straciły w tym tygodniu pozycję?",
   "marketplace.plugin.searchatlas.prompt.audit": "Podsumuj najważniejsze problemy z mojego ostatniego audytu strony.",
   "marketplace.plugin.searchatlas.prompt.outline": "Napisz szkic konspektu wpisu na blogu o lokalnym SEO.",
+  "marketplace.plugin.glimpse.tagline": "Google Trends i liczba wyszukiwań",
+  "marketplace.plugin.glimpse.description":
+    "Glimpse pozwala agentom porównywać słowa kluczowe, wykrywać sezonowość i szacować liczbę wyszukiwań według kraju. Zaloguj się w przeglądarce. Bezpłatne korzystanie podlega limitom, a płatne zapytania są domyślnie wyłączone.",
+  "marketplace.plugin.glimpse.app": "Sprawdź popularność wyszukiwanych haseł i szacowaną liczbę wyszukiwań w Glimpse.",
+  "marketplace.plugin.glimpse.prompt.coffee": "Kiedy zainteresowanie kawą w wyszukiwarce w USA jest największe?",
+  "marketplace.plugin.glimpse.prompt.pickleball":
+    "Jak w ciągu ostatnich pięciu lat zmieniło się zainteresowanie pickleballem w wyszukiwarkach na całym świecie?",
   "marketplace.plugin.semrush.tagline": "Dane SEO i ruchu",
   "marketplace.plugin.semrush.description":
     "Semrush pozwala agentom czytać dane o słowach kluczowych, domenach, linkach zwrotnych i ruchu na koncie Semrush zalogowanego użytkownika. Żądania zużywają jednostki API tego konta.",

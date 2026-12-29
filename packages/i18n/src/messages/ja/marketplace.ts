@@ -2216,6 +2216,12 @@ export const messages = {
   "marketplace.plugin.searchatlas.prompt.audit": "最新のサイト監査で、上位の課題をまとめてください。",
   "marketplace.plugin.searchatlas.prompt.outline":
     "ローカル SEO についてのブログ記事の、アウトラインを下書きしてください。",
+  "marketplace.plugin.glimpse.tagline": "Google Trends と検索ボリューム",
+  "marketplace.plugin.glimpse.description":
+    "Glimpse を使うと、エージェントはキーワードを比較し、季節ごとの傾向を把握して、国別の検索ボリュームを推定できます。ブラウザからログインしてください。無料での利用には上限があり、有料リクエストは初期設定で無効です。",
+  "marketplace.plugin.glimpse.app": "Glimpse で検索の関心度と推定検索ボリュームを調べます。",
+  "marketplace.plugin.glimpse.prompt.coffee": "米国でコーヒーの検索関心度が最も高くなるのはいつですか？",
+  "marketplace.plugin.glimpse.prompt.pickleball": "過去5年間で、世界のピックルボールの検索関心度はどう変化しましたか？",
   "marketplace.plugin.semrush.tagline": "SEO とトラフィックのデータ",
   "marketplace.plugin.semrush.description":
     "Semrush を使うと、エージェントはサインイン中のユーザーの Semrush アカウントで、キーワード、ドメイン、被リンク、トラフィックのデータを読み取れます。リクエストには、そのアカウントの API ユニットが使われます。",

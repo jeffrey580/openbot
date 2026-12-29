@@ -1924,6 +1924,12 @@ export const messages = {
   "marketplace.plugin.searchatlas.prompt.lostRank": "אילו מילות מפתח של האתר שלי ירדו בדירוג השבוע?",
   "marketplace.plugin.searchatlas.prompt.audit": "סכם את הבעיות העיקריות מבדיקת האתר האחרונה שלי.",
   "marketplace.plugin.searchatlas.prompt.outline": "נסח מתווה לפוסט בבלוג על SEO מקומי.",
+  "marketplace.plugin.glimpse.tagline": "Google Trends ונפח חיפוש",
+  "marketplace.plugin.glimpse.description":
+    "Glimpse מאפשר לסוכנים להשוות מילות מפתח, לזהות דפוסים עונתיים ולהעריך את נפח החיפוש לפי מדינה. הכניסה לחשבון מתבצעת דרך הדפדפן. השימוש בחינם מוגבל ובקשות בתשלום מושבתות כברירת מחדל.",
+  "marketplace.plugin.glimpse.app": "גלו את מידת העניין בחיפושים ואת נפח החיפוש המשוער בעזרת Glimpse.",
+  "marketplace.plugin.glimpse.prompt.coffee": "מתי העניין בחיפוש קפה בארה״ב מגיע לשיאו?",
+  "marketplace.plugin.glimpse.prompt.pickleball": "איך השתנה העניין בחיפוש פיקלבול ברחבי העולם בחמש השנים האחרונות?",
   "marketplace.plugin.semrush.tagline": "נתוני SEO ותנועה",
   "marketplace.plugin.semrush.description":
     "Semrush מאפשר לסוכנים לקרוא נתוני מילות מפתח, דומיינים, קישורים נכנסים ותנועה עם חשבון Semrush של המשתמש המחובר. הבקשות משתמשות ביחידות ה-API של אותו חשבון.",

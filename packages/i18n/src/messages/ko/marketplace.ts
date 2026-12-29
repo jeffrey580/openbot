@@ -1952,6 +1952,12 @@ export const messages = {
   "marketplace.plugin.searchatlas.prompt.lostRank": "이번 주에 내 사이트의 순위가 떨어진 키워드는 뭐야?",
   "marketplace.plugin.searchatlas.prompt.audit": "내 최근 사이트 감사의 주요 문제를 요약해 줘.",
   "marketplace.plugin.searchatlas.prompt.outline": "로컬 SEO에 대한 블로그 글 개요 초안을 써 줘.",
+  "marketplace.plugin.glimpse.tagline": "Google Trends 및 검색량",
+  "marketplace.plugin.glimpse.description":
+    "Glimpse를 통해 에이전트는 키워드를 비교하고 계절별 패턴을 파악하며 국가별 검색량을 추정할 수 있습니다. 브라우저에서 로그인하세요. 무료 사용량에는 한도가 있으며 유료 요청은 기본적으로 꺼져 있습니다.",
+  "marketplace.plugin.glimpse.app": "Glimpse로 검색 관심도와 예상 검색량을 살펴보세요.",
+  "marketplace.plugin.glimpse.prompt.coffee": "미국에서 커피에 대한 검색 관심도가 가장 높은 시기는 언제인가요?",
+  "marketplace.plugin.glimpse.prompt.pickleball": "지난 5년간 전 세계에서 피클볼에 대한 검색 관심도는 어떻게 변했나요?",
   "marketplace.plugin.semrush.tagline": "SEO 및 트래픽 데이터",
   "marketplace.plugin.semrush.description":
     "Semrush를 사용하면 에이전트가 로그인한 사용자의 Semrush 계정으로 키워드, 도메인, 백링크, 트래픽 데이터를 읽을 수 있어요. 요청은 그 계정의 API 단위를 사용해요.",

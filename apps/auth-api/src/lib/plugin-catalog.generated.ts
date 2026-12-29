@@ -17,7 +17,7 @@ export interface PluginCatalogIndex {
 export const PLUGIN_CATALOG_INDEX: PluginCatalogIndex = {
   schemaVersion: 1,
   catalogVersion: "v1",
-  catalogSha256: "98d46d3ab519ff7792514bed9d3e9fe5560604ed900a8c5a55f17f58791a4264",
+  catalogSha256: "961fd871532512231572856ffc651d2c378b267d3c3381c13fc19e32b0d50ba9",
   updatedAt: "2026-11-10T00:00:00.000Z",
   plugins: [
     { slug: "aave", version: "1.0.0", featured: true },
@@ -244,6 +244,7 @@ export const PLUGIN_CATALOG_INDEX: PluginCatalogIndex = {
     { slug: "sanity", version: "1.0.0", featured: false },
     { slug: "scrapecreators", version: "1.0.0", featured: false },
     { slug: "searchatlas", version: "1.0.0", featured: false },
+    { slug: "glimpse", version: "1.0.0", featured: false },
     { slug: "semrush", version: "1.0.0", featured: false },
     { slug: "seranking", version: "1.0.0", featured: false },
     { slug: "servicem8", version: "1.0.0", featured: false },
@@ -8455,6 +8456,39 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://searchatlas.com",
     privacyPolicyUrl: "https://searchatlas.com/privacy-policy/",
     termsUrl: "https://searchatlas.com/terms-of-use/",
+    skills: [],
+  },
+  glimpse: {
+    slug: "glimpse",
+    name: "Glimpse",
+    tagline: "Google Trends and search volume",
+    description:
+      "Glimpse lets agents compare keywords, spot seasonal patterns, and estimate search volumes by country. Sign in through your browser. Free usage is limited, and paid calls are off by default.",
+    category: "research",
+    creatorName: "Glimpse",
+    iconUrl: "https://meetglimpse.com/favicon.svg",
+    version: "1.0.0",
+    prompts: [
+      { id: "prompt-coffee", text: "When does search interest in coffee peak in the US?" },
+      { id: "prompt-pickleball", text: "How has worldwide search interest in pickleball changed over five years?" },
+    ],
+    apps: [
+      {
+        id: "app-glimpse-mcp",
+        name: "Glimpse",
+        description: "Explore search interest and estimated search volumes with Glimpse.",
+        iconUrl: "https://meetglimpse.com/favicon.svg",
+        server: {
+          name: "glimpse",
+          transport: "http",
+          url: "https://api.meetglimpse.com/mcp",
+          auth: [{ id: "glimpse-oauth", kind: "link", label: "Sign in" }],
+        },
+      },
+    ],
+    websiteUrl: "https://meetglimpse.com/google-trends-mcp-server/",
+    privacyPolicyUrl: "https://meetglimpse.com/privacy/",
+    termsUrl: "https://meetglimpse.com/terms/",
     skills: [],
   },
   semrush: {

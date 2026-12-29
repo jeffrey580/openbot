@@ -2162,6 +2162,13 @@ export const messages = {
   "marketplace.plugin.searchatlas.prompt.lostRank": "Sitemin hangi anahtar kelimeleri bu hafta sıralamada geriledi?",
   "marketplace.plugin.searchatlas.prompt.audit": "Son site denetimimin en önemli sorunlarını özetle.",
   "marketplace.plugin.searchatlas.prompt.outline": "Yerel SEO hakkında bir blog yazısı için taslak hazırla.",
+  "marketplace.plugin.glimpse.tagline": "Google Trends ve arama hacmi",
+  "marketplace.plugin.glimpse.description":
+    "Glimpse ile ajanlar anahtar kelimeleri karşılaştırabilir, mevsimsel eğilimleri belirleyebilir ve ülkelere göre arama hacmini tahmin edebilir. Tarayıcınızdan oturum açın. Ücretsiz kullanım sınırlıdır ve ücretli istekler varsayılan olarak kapalıdır.",
+  "marketplace.plugin.glimpse.app": "Glimpse ile arama ilgisini ve tahmini arama hacmini inceleyin.",
+  "marketplace.plugin.glimpse.prompt.coffee": "ABD’de kahveye yönelik arama ilgisi ne zaman zirveye ulaşıyor?",
+  "marketplace.plugin.glimpse.prompt.pickleball":
+    "Son beş yılda dünya genelinde pickleball’a yönelik arama ilgisi nasıl değişti?",
   "marketplace.plugin.semrush.tagline": "SEO ve trafik verileri",
   "marketplace.plugin.semrush.description":
     "Semrush, ajanların oturum açan kullanıcının Semrush hesabıyla anahtar kelime, alan adı, geri bağlantı ve trafik verilerini okumasına olanak tanır. İstekler o hesabın API birimlerini kullanır.",

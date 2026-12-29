@@ -9453,6 +9453,45 @@ const SEARCHATLAS: MarketplacePluginDetail = {
   shareUrl: "https://openbot.run/plugins/searchatlas",
 };
 
+const GLIMPSE: MarketplacePluginDetail = {
+  id: "plugin-glimpse",
+  slug: "glimpse",
+  name: "Glimpse",
+  tagline: "Google Trends and search volume",
+  description:
+    "Glimpse lets agents compare keywords, spot seasonal patterns, and estimate search volumes by country. Sign in through your browser. Free usage is limited, and paid calls are off by default.",
+  category: "research",
+  creatorName: "Glimpse",
+  iconUrl: "https://meetglimpse.com/favicon.svg",
+  version: "1.0.0",
+  prompts: [
+    { id: "prompt-coffee", text: "When does search interest in coffee peak in the US?" },
+    { id: "prompt-pickleball", text: "How has worldwide search interest in pickleball changed over five years?" },
+  ],
+  apps: [
+    {
+      id: "app-glimpse-mcp",
+      name: "Glimpse",
+      description: "Explore search interest and estimated search volumes with Glimpse.",
+      iconUrl: "https://meetglimpse.com/favicon.svg",
+      server: {
+        name: "glimpse",
+        transport: "http",
+        url: "https://api.meetglimpse.com/mcp",
+        auth: [{ id: "glimpse-oauth", kind: "link", label: "Sign in" }],
+      },
+    },
+  ],
+  websiteUrl: "https://meetglimpse.com/google-trends-mcp-server/",
+  privacyPolicyUrl: "https://meetglimpse.com/privacy/",
+  termsUrl: "https://meetglimpse.com/terms/",
+  skills: [],
+  installs: 0,
+  featured: false,
+  updatedAt: "2026-11-10T00:00:00.000Z",
+  shareUrl: "https://openbot.run/plugins/glimpse",
+};
+
 const SEMRUSH: MarketplacePluginDetail = {
   id: "plugin-semrush",
   slug: "semrush",
@@ -11539,6 +11578,7 @@ export const MARKETPLACE_PLUGINS: MarketplacePluginDetail[] = [
   SANITY,
   SCRAPECREATORS,
   SEARCHATLAS,
+  GLIMPSE,
   SEMRUSH,
   SERANKING,
   SERVICEM8,

@@ -2080,6 +2080,13 @@ export const messages = defineMessages("marketplace", {
   "marketplace.plugin.searchatlas.prompt.lostRank": "Which keywords for my site lost rank this week?",
   "marketplace.plugin.searchatlas.prompt.audit": "Summarize the top issues from my latest site audit.",
   "marketplace.plugin.searchatlas.prompt.outline": "Draft an outline for a blog post about local SEO.",
+  "marketplace.plugin.glimpse.tagline": "Google Trends and search volume",
+  "marketplace.plugin.glimpse.description":
+    "Glimpse lets agents compare keywords, spot seasonal patterns, and estimate search volumes by country. Sign in through your browser. Free usage is limited, and paid calls are off by default.",
+  "marketplace.plugin.glimpse.app": "Explore search interest and estimated search volumes with Glimpse.",
+  "marketplace.plugin.glimpse.prompt.coffee": "When does search interest in coffee peak in the US?",
+  "marketplace.plugin.glimpse.prompt.pickleball":
+    "How has worldwide search interest in pickleball changed over five years?",
   "marketplace.plugin.semrush.tagline": "SEO and traffic data",
   "marketplace.plugin.semrush.description":
     "Semrush lets agents read keyword, domain, backlink, and traffic data with the Semrush account of the signed-in user. Requests use the API units of that account.",

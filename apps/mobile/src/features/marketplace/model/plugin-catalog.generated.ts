@@ -7681,6 +7681,37 @@ export const MOBILE_PLUGINS: readonly MobilePlugin[] = [
     ],
   },
   {
+    slug: "glimpse",
+    name: "Glimpse",
+    tagline: "Google Trends and search volume",
+    description:
+      "Glimpse lets agents compare keywords, spot seasonal patterns, and estimate search volumes by country. Sign in through your browser. Free usage is limited, and paid calls are off by default.",
+    category: "research",
+    creatorName: "Glimpse",
+    version: "1.0.0",
+    prompts: [
+      { id: "prompt-coffee", text: "When does search interest in coffee peak in the US?" },
+      { id: "prompt-pickleball", text: "How has worldwide search interest in pickleball changed over five years?" },
+    ],
+    websiteUrl: "https://meetglimpse.com/google-trends-mcp-server/",
+    privacyPolicyUrl: "https://meetglimpse.com/privacy/",
+    termsUrl: "https://meetglimpse.com/terms/",
+    featured: false,
+    apps: [
+      {
+        id: "app-glimpse-mcp",
+        name: "Glimpse",
+        description: "Explore search interest and estimated search volumes with Glimpse.",
+        server: {
+          name: "glimpse",
+          transport: "http",
+          url: "https://api.meetglimpse.com/mcp",
+          auth: [{ id: "glimpse-oauth", kind: "link", label: "Sign in" }],
+        },
+      },
+    ],
+  },
+  {
     slug: "semrush",
     name: "Semrush",
     tagline: "SEO and traffic data",

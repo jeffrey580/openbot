@@ -2321,6 +2321,15 @@ export const messages = {
   "marketplace.plugin.searchatlas.prompt.lostRank": "Quels mots-clés de mon site ont perdu des places cette semaine ?",
   "marketplace.plugin.searchatlas.prompt.audit": "Résumez les principaux problèmes de mon dernier audit de site.",
   "marketplace.plugin.searchatlas.prompt.outline": "Rédigez un plan pour un article de blog sur le SEO local.",
+  "marketplace.plugin.glimpse.tagline": "Google Trends et volume de recherche",
+  "marketplace.plugin.glimpse.description":
+    "Glimpse permet aux agents de comparer des mots-clés, de repérer les tendances saisonnières et d’estimer les volumes de recherche par pays. Connectez-vous dans votre navigateur. L’utilisation gratuite est limitée et les requêtes payantes sont désactivées par défaut.",
+  "marketplace.plugin.glimpse.app":
+    "Explorez l’intérêt pour un terme et les volumes de recherche estimés avec Glimpse.",
+  "marketplace.plugin.glimpse.prompt.coffee":
+    "Quand les recherches sur le café atteignent-elles leur pic aux États-Unis ?",
+  "marketplace.plugin.glimpse.prompt.pickleball":
+    "Comment l’intérêt pour le pickleball dans les recherches mondiales a-t-il évolué ces cinq dernières années ?",
   "marketplace.plugin.semrush.tagline": "Données SEO et de trafic",
   "marketplace.plugin.semrush.description":
     "Semrush permet aux agents de lire les données de mots-clés, de domaines, de backlinks et de trafic avec le compte Semrush de l’utilisateur connecté. Les requêtes utilisent les unités d’API de ce compte.",

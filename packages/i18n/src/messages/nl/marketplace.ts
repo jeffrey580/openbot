@@ -2204,6 +2204,13 @@ export const messages = {
   "marketplace.plugin.searchatlas.prompt.audit": "Vat de belangrijkste problemen uit mijn laatste site-audit samen.",
   "marketplace.plugin.searchatlas.prompt.outline":
     "Schrijf een concept voor de opzet van een blogbericht over lokale SEO.",
+  "marketplace.plugin.glimpse.tagline": "Google Trends en zoekvolume",
+  "marketplace.plugin.glimpse.description":
+    "Met Glimpse kunnen agents zoekwoorden vergelijken, seizoenspatronen herkennen en het zoekvolume per land schatten. Meld je aan via je browser. Gratis gebruik is beperkt en betaalde aanvragen staan standaard uit.",
+  "marketplace.plugin.glimpse.app": "Verken de zoekinteresse en het geschatte zoekvolume met Glimpse.",
+  "marketplace.plugin.glimpse.prompt.coffee": "Wanneer is de zoekinteresse in koffie in de VS het grootst?",
+  "marketplace.plugin.glimpse.prompt.pickleball":
+    "Hoe is de wereldwijde zoekinteresse in pickleball de afgelopen vijf jaar veranderd?",
   "marketplace.plugin.semrush.tagline": "SEO- en verkeersdata",
   "marketplace.plugin.semrush.description":
     "Met Semrush lezen agents data over zoekwoorden, domeinen, backlinks en verkeer met het Semrush-account van de ingelogde gebruiker. Verzoeken gebruiken de API-eenheden van dat account.",

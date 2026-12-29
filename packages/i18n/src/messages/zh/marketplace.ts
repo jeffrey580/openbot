@@ -1823,6 +1823,12 @@ export const messages = {
   "marketplace.plugin.searchatlas.prompt.lostRank": "这周我网站的哪些关键词排名下降了？",
   "marketplace.plugin.searchatlas.prompt.audit": "总结一下我最近一次网站审计中最主要的问题。",
   "marketplace.plugin.searchatlas.prompt.outline": "为一篇关于本地 SEO 的博客文章起草大纲。",
+  "marketplace.plugin.glimpse.tagline": "Google Trends 和搜索量",
+  "marketplace.plugin.glimpse.description":
+    "借助 Glimpse，智能体可以比较关键词、识别季节性规律，并按国家或地区估算搜索量。请通过浏览器登录。免费使用有额度限制，付费请求默认关闭。",
+  "marketplace.plugin.glimpse.app": "使用 Glimpse 查看搜索热度和预估搜索量。",
+  "marketplace.plugin.glimpse.prompt.coffee": "美国的咖啡搜索热度什么时候最高？",
+  "marketplace.plugin.glimpse.prompt.pickleball": "过去五年，全球匹克球搜索热度有何变化？",
   "marketplace.plugin.semrush.tagline": "SEO 与流量数据",
   "marketplace.plugin.semrush.description":
     "Semrush 让助手可以用已登录用户的 Semrush 账户读取关键词、域名、反向链接和流量数据。请求会使用该账户的 API 单位。",

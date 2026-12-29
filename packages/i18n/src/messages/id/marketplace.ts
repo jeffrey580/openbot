@@ -2214,6 +2214,13 @@ export const messages = {
     "Kata kunci mana untuk situs saya yang peringkatnya turun minggu ini?",
   "marketplace.plugin.searchatlas.prompt.audit": "Ringkas masalah utama dari audit situs terbaru saya.",
   "marketplace.plugin.searchatlas.prompt.outline": "Buat draf kerangka untuk postingan blog tentang SEO lokal.",
+  "marketplace.plugin.glimpse.tagline": "Google Trends dan volume penelusuran",
+  "marketplace.plugin.glimpse.description":
+    "Dengan Glimpse, agen dapat membandingkan kata kunci, menemukan pola musiman, dan memperkirakan volume penelusuran per negara. Masuk melalui browser. Penggunaan gratis terbatas dan permintaan berbayar dinonaktifkan secara default.",
+  "marketplace.plugin.glimpse.app": "Telusuri minat dan perkiraan volume penelusuran dengan Glimpse.",
+  "marketplace.plugin.glimpse.prompt.coffee": "Kapan minat penelusuran kopi di AS mencapai puncaknya?",
+  "marketplace.plugin.glimpse.prompt.pickleball":
+    "Bagaimana perubahan minat penelusuran pickleball di seluruh dunia selama lima tahun terakhir?",
   "marketplace.plugin.semrush.tagline": "Data SEO dan lalu lintas",
   "marketplace.plugin.semrush.description":
     "Semrush memungkinkan agen membaca data kata kunci, domain, backlink, dan lalu lintas dengan akun Semrush milik pengguna yang masuk. Permintaan menggunakan unit API akun tersebut.",

@@ -2282,6 +2282,14 @@ export const messages = {
     "Quali parole chiave del mio sito hanno perso posizioni questa settimana?",
   "marketplace.plugin.searchatlas.prompt.audit": "Riassumi i problemi principali del mio ultimo audit del sito.",
   "marketplace.plugin.searchatlas.prompt.outline": "Scrivi una scaletta per un post del blog sulla SEO locale.",
+  "marketplace.plugin.glimpse.tagline": "Google Trends e volume di ricerca",
+  "marketplace.plugin.glimpse.description":
+    "Con Glimpse gli agenti possono confrontare parole chiave, individuare tendenze stagionali e stimare i volumi di ricerca per paese. Accedi dal browser. L’uso gratuito è limitato e le richieste a pagamento sono disattivate per impostazione predefinita.",
+  "marketplace.plugin.glimpse.app": "Esplora l’interesse di ricerca e i volumi di ricerca stimati con Glimpse.",
+  "marketplace.plugin.glimpse.prompt.coffee":
+    "Quando si registra il picco di interesse per il caffè nelle ricerche negli Stati Uniti?",
+  "marketplace.plugin.glimpse.prompt.pickleball":
+    "Come è cambiato l’interesse per il pickleball nelle ricerche mondiali negli ultimi cinque anni?",
   "marketplace.plugin.semrush.tagline": "Dati su SEO e traffico",
   "marketplace.plugin.semrush.description":
     "Semrush permette agli agenti di leggere dati su parole chiave, domini, backlink e traffico con l'account Semrush dell'utente collegato. Le richieste usano le unità API di quell'account.",
