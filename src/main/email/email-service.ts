@@ -63,8 +63,9 @@ import {
   ownsEmailAddress,
 } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
-import { registerSecretValue } from "@openbot/logging";
+import { redactBeforeSend, redactPostText, registerSecretValue } from "@openbot/logging";
 import { Deferred, Effect, Exit, Fiber, Result, Scope, Semaphore } from "effect";
+import { startsAsHtmlPage } from "../../backend/mail-text";
 import type { EmailAccountEntry, StoredEmailAccount } from "./email-account-store";
 import { canSignIn, EmailAccountStore } from "./email-account-store";
 import { findAliases } from "./email-aliases";
@@ -93,6 +94,7 @@ import {
   setRule,
   updateTag,
 } from "./email-apply";
+import { receiveArrivals } from "./email-arrivals";
 import { downloadAttachment } from "./email-attachment";
 import { BoundedCache, listedKey, messageKey, validityKey } from "./email-cache";
 import { detectEmailSettings } from "./email-detect";
@@ -107,6 +109,7 @@ import {
 } from "./email-drafts";
 import { emailError, logAccountCheckFailure, SMTP_OFF_REASON } from "./email-errors";
 import { type FolderList, folderWithRole, listFolders, versionTracksChanges, versionValidity } from "./email-folders";
+import { gmailConversationRefs } from "./email-gmail";
 import {
   closeImap,
   connectImap,
@@ -119,12 +122,16 @@ import {
 } from "./email-imap";
 import {
   type CachedListing,
+  exactMatch,
   type ListedPage,
+  type ListSearch,
   listMessages,
   locateThreadMessages,
   messageIdOf,
   searchesText,
+  type TextSearch,
   textKind,
+  textSearchOf,
   withoutFlags,
 } from "./email-list";
 import {
@@ -136,16 +143,25 @@ import {
 } from "./email-microsoft";
 import type {
   EmailArrivalListener,
+  EmailConversationRefs,
   EmailError,
   EmailFiledSendResult,
   EmailService,
   EmailServiceOptions,
   EmailSignInFlow,
   EmailWorkflowSend,
+  EmailWorkflowSendResult,
 } from "./email-operations";
 import { AGENTS_SEND_WITHOUT_ASKING, EmailPreferenceStore, type EmailPreferences } from "./email-preferences";
 import { domainOf, microsoftPreset, OUTLOOK, presetForDomain, presetForHost } from "./email-presets";
-import { earlierRecipient, type InFolder, type ReadMessage, readArrivalMessage, readThread } from "./email-read";
+import {
+  earlierRecipient,
+  type InFolder,
+  isTextTruncated,
+  type ReadMessage,
+  readArrivalMessage,
+  readThread,
+} from "./email-read";
 import {
   appendSent,
   type ComposedMessage,
@@ -293,6 +309,15 @@ function replySubject(subject: string): string {
   return hasReplyPrefix(subject) ? subject : `Re: ${subject}`;
 }
 
+interface MailText {
+  subject: string;
+  text: string;
+}
+
+function redactedMail({ subject, text }: MailText, redact: (value: string) => string): MailText {
+  return { subject: redact(subject), text: redact(text) };
+}
+
 function failed(error: EmailError): { ok: false; error: EmailErrorCode } {
   return { ok: false, error: error.code };
 }
@@ -352,7 +377,8 @@ export function createEmailService(options: EmailServiceOptions): EmailService {
   const pool = new ImapPool(throttle);
   const smtp = new SmtpPool();
   const listings = new BoundedCache<CachedListing>(LISTING_CACHE_SIZE);
-  const slowTextChecks = new Set<string>();
+  const slowKnownTextChecks = new Set<string>();
+  const slowRandomTextChecks = new Set<string>();
   const messages = new BoundedCache<ReadMessage>(MESSAGE_CACHE_SIZE);
   const threads = new EmailThreadCache({ count: THREAD_CACHE_COUNT, bytes: THREAD_CACHE_BYTES });
   const threadFiles = new EmailThreadFiles({
@@ -503,7 +529,8 @@ export function createEmailService(options: EmailServiceOptions): EmailService {
       const uidValidity = version?.split(":")[0];
       if (!uidValidity || !accounts.get(input.accountId)) continue;
       const box = validityKey(input, uidValidity);
-      for (const message of page.messages) listings.set(messageKey(box, message.uid), withoutFlags(message));
+      for (const message of page.messages)
+        if (!startsAsHtmlPage(message.preview)) listings.set(messageKey(box, message.uid), withoutFlags(message));
     }
   }
 
@@ -656,7 +683,8 @@ export function createEmailService(options: EmailServiceOptions): EmailService {
       listedIds.dropAccount(accountId);
       threads.dropAccount(accountId);
       morePages.dropAccount(accountId);
-      slowTextChecks.delete(accountId);
+      slowKnownTextChecks.delete(accountId);
+      slowRandomTextChecks.delete(accountId);
       return Effect.all([pool.close(accountId), smtp.close(accountId), sync.flush(), saveThreads], {
         concurrency: "unbounded",
         discard: true,
@@ -1016,51 +1044,77 @@ export function createEmailService(options: EmailServiceOptions): EmailService {
     } satisfies EmailListPage;
   });
 
-  const cannotSearchText = Effect.fn("EmailService.cannotSearchText")(function* (input: EmailListInput) {
-    const query = input.query?.trim() ?? "";
-    if (query === "" || input.before !== undefined) return false;
-    if (slowTextChecks.has(input.accountId)) return false;
+  const checkText = Effect.fn("EmailService.checkText")(function* <A>(
+    input: EmailListInput,
+    slowChecks: Set<string>,
+    check: (session: ImapSession) => Effect.Effect<A, EmailError>,
+    unknown: A,
+  ) {
+    if (slowChecks.has(input.accountId)) return unknown;
     const access = yield* requireAccess(input.accountId);
     return yield* pool
       .use(
         access,
-        (session) =>
-          slowTextChecks.has(input.accountId)
-            ? Effect.succeed(true)
-            : searchesText(session, input.folderPath, textKind(query)),
+        (session) => (slowChecks.has(input.accountId) ? Effect.succeed(unknown) : check(session)),
         input.folderPath,
       )
       .pipe(
-        Effect.map((searches) => !searches),
         Effect.catch((error: EmailError) =>
           Effect.sync(() => {
-            if (error.code === "timeout") slowTextChecks.add(input.accountId);
-            return false;
+            if (error.code === "timeout") slowChecks.add(input.accountId);
+            return unknown;
           }),
         ),
       );
   });
 
+  const textSearchFor = Effect.fn("EmailService.textSearchFor")(function* (
+    input: EmailListInput,
+    search: ListSearch,
+    isEmpty: boolean,
+  ) {
+    const query = input.query?.trim() ?? "";
+    if (query === "" || (isEmpty && input.before !== undefined)) return "combined";
+    if (!isEmpty)
+      return yield* checkText(
+        input,
+        slowRandomTextChecks,
+        (session) => textSearchOf(session, input.folderPath, search),
+        "combined",
+      );
+    const searches = yield* checkText(
+      input,
+      slowKnownTextChecks,
+      (session) => searchesText(session, input.folderPath, textKind(query)),
+      true,
+    );
+    return searches ? "combined" : "none";
+  });
+
   const listPage = Effect.fn("EmailService.listPage")(function* (input: EmailListInput) {
     const generation = listGenerations.get(input.accountId) ?? 0;
     const version = sync.cachedFolders(input.accountId)?.versions[input.folderPath] ?? null;
-    const page = yield* withSession(input.accountId, (session) =>
-      Effect.andThen(
-        knownFolders(session, input.accountId, [input.folderPath]),
-        listMessages(
-          session,
-          { accountId: input.accountId, folderPath: input.folderPath },
-          { query: input.query, before: input.before, tagId: input.tagId, flag: input.flag },
-          listings,
+    const search: ListSearch = { query: input.query, before: input.before, tagId: input.tagId, flag: input.flag };
+    const pageWith = (textSearch: TextSearch) =>
+      withSession(input.accountId, (session) =>
+        Effect.andThen(
+          knownFolders(session, input.accountId, [input.folderPath]),
+          listMessages(
+            session,
+            { accountId: input.accountId, folderPath: input.folderPath },
+            search,
+            listings,
+            textSearch,
+          ),
         ),
-      ),
-    );
+      );
+    const page = yield* pageWith("combined");
     const key = morePageKey(input);
     if (key !== null && caching() && (listGenerations.get(input.accountId) ?? 0) === generation)
       morePages.set(key, { page, version, at: Date.now() });
-    if (page.messages.length === 0 && (yield* cannotSearchText(input)))
-      return { ...page, unsearchable: true } satisfies ListedPage;
-    return page;
+    const textSearch = yield* textSearchFor(input, search, page.messages.length === 0);
+    if (textSearch === "none") return { messages: [], next: null, unsearchable: true } satisfies ListedPage;
+    return textSearch === "keyed" ? yield* pageWith("keyed") : page;
   });
 
   const morePage = Effect.fn("EmailService.morePage")(function* (input: EmailListInput) {
@@ -1659,6 +1713,32 @@ export function createEmailService(options: EmailServiceOptions): EmailService {
     );
   }
 
+  const markOriginalAnswered = Effect.fn("EmailService.markOriginalAnswered")(function* (
+    accountId: string,
+    messageId: string,
+  ) {
+    const folders =
+      sync.cachedFolders(accountId) ??
+      (yield* withSession(accountId, (session) => folderList(session, accountId, false)));
+    const markIn = (folderPath: string) =>
+      untrackedSession(
+        accountId,
+        (session) =>
+          Effect.gen(function* () {
+            const original = yield* session.withMailbox(folderPath, () => exactMatch(session, folderPath, messageId));
+            if (original) yield* markAnswered(session, { folderPath, uid: original.uid });
+            return original !== null;
+          }),
+        folderPath,
+      ).pipe(
+        Effect.catchIf(
+          (error) => LOCATE_FOLDER_ERRORS.has(error.code),
+          () => Effect.succeed(false),
+        ),
+      );
+    for (const folder of foldersToSearch(folders)) if (yield* markIn(folder.path)) return;
+  });
+
   const deliver = Effect.fn("EmailService.deliver")(function* (
     access: MailAccess,
     input: EmailSendInput,
@@ -1690,6 +1770,8 @@ export function createEmailService(options: EmailServiceOptions): EmailService {
     const markReplied = replyTo
       ? withSession(accountId, (session) => markAnswered(session, replyTo)).pipe(Effect.ignore)
       : Effect.void;
+    const markDraftOriginal =
+      reply && !replyTo ? markOriginalAnswered(accountId, reply.inReplyTo).pipe(Effect.ignore) : null;
     const draftKey = draft ? listedKey({ accountId, folderPath: draft.folderPath }, draft.uid) : null;
     const dropDraft = draft
       ? withSession(accountId, (session) =>
@@ -1753,6 +1835,7 @@ export function createEmailService(options: EmailServiceOptions): EmailService {
       const kept = Result.isSuccess(yield* Effect.result(saveBeforeQuit));
       yield* markReplied;
       if (kept) yield* dropDraft;
+      if (markDraftOriginal) yield* markDraftOriginal;
     });
     const finish = Effect.gen(function* () {
       if (!saved) {
@@ -1771,6 +1854,10 @@ export function createEmailService(options: EmailServiceOptions): EmailService {
         if (outcome === "failed") yield* warnMissingCopy;
       }
       if (saved && mailInUse(accountId)) yield* dropDraft;
+      if (markDraftOriginal && mailInUse(accountId)) {
+        yield* showChanges;
+        yield* markDraftOriginal;
+      }
     });
     yield* Effect.forkIn(
       finish.pipe(
@@ -1999,6 +2086,23 @@ export function createEmailService(options: EmailServiceOptions): EmailService {
     return { thread: null } satisfies EmailLocateResult;
   });
 
+  const conversationRefs = Effect.fn("EmailService.conversationRefs")(function* (
+    input: Pick<EmailThreadInput, "accountId" | "refs">,
+  ) {
+    yield* load;
+    return yield* withSession(input.accountId, (session, access) =>
+      Effect.gen(function* () {
+        if (!isGmail(session.client)) return { joined: [], unlisted: [], separate: [] } satisfies EmailConversationRefs;
+        const folders = yield* knownFolders(
+          session,
+          input.accountId,
+          input.refs.map((ref) => ref.folderPath),
+        );
+        return yield* gmailConversationRefs(session, folders, input.refs, access.account);
+      }),
+    );
+  });
+
   const attachment = Effect.fn("EmailService.attachment")(function* (input: EmailAttachmentInput) {
     yield* load;
     return yield* withSession(input.accountId, (session) => downloadAttachment(session, input));
@@ -2086,37 +2190,43 @@ export function createEmailService(options: EmailServiceOptions): EmailService {
       ),
       sender: incoming.message.replyTo?.length ? "" : incoming.message.from.address,
       receivedAt: incoming.message.at,
-      truncated: incoming.message.truncated,
+      truncated: isTextTruncated(incoming),
       ...((verifySender && (yield* earlierRecipient(inFolder, sent, incoming, access.account))) || { recipients: [] }),
     } as const;
   });
 
-  const readArrival = Effect.fn("EmailService.readArrival")(function* (arrival: EmailArrival) {
+  const readArrival = Effect.fn("EmailService.readArrival")(function* (arrival: EmailArrival, again: boolean) {
     const access = yield* requireAccess(arrival.accountId);
-    return yield* withSession(arrival.accountId, (session) => readArrivalMessage(session, arrival, access.account));
+    return yield* withSession(arrival.accountId, (session) =>
+      readArrivalMessage(session, arrival, access.account, again),
+    );
   });
 
   const sendFromWorkflow = Effect.fn("EmailService.sendFromWorkflow")(function* (input: EmailWorkflowSend) {
     const access = yield* requireAccess(input.accountId);
     const { reply } = input;
     const subject = reply ? replySubject(reply.subject) : input.subject;
+    const written = { subject: subject.slice(0, EMAIL_LIMITS.subject), text: input.text };
+    const sendable = redactedMail(written, (text) => redactBeforeSend(text, input.knownToRecipients));
+    const heldForSecret = !input.draft && (sendable.subject !== written.subject || sendable.text !== written.text);
+    const content = input.draft ? redactedMail(written, redactPostText) : sendable;
     const write = Effect.fn("EmailService.writeFromWorkflow")(function* (replyTo: EmailMessageRef | null) {
       const letter = {
         accountId: input.accountId,
         from: access.account.address,
         to: reply ? [reply.from] : input.to,
         cc: [],
-        subject: subject.slice(0, EMAIL_LIMITS.subject),
-        text: input.text,
+        ...content,
         replyTo,
       };
-      if (!input.draft) return yield* sendLetter(letter, reply ? "auto-replied" : "auto-generated");
+      if (!input.draft && !heldForSecret) return yield* sendLetter(letter, reply ? "auto-replied" : "auto-generated");
       const saved = yield* saveDraft({ ...letter, replaces: null });
       return saved.ok ? ({ ok: true } satisfies EmailSendResult) : saved;
     });
-    const written = yield* write(reply?.ref ?? null);
-    if (!reply || written.ok || written.error !== "missing") return written;
-    return yield* write(null);
+    const first = yield* write(reply?.ref ?? null);
+    const result = reply && !first.ok && first.error === "missing" ? yield* write(null) : first;
+    if (!heldForSecret) return result;
+    return { ok: false, heldForSecret: result.ok ? "draft-saved" : "draft-failed" } satisfies EmailWorkflowSendResult;
   });
 
   const existingAgents = (ids: readonly string[]): string[] => {
@@ -2171,7 +2281,8 @@ export function createEmailService(options: EmailServiceOptions): EmailService {
               .flatMap((entry) => (canSignIn(entry) ? [{ id: entry.account.id, address: entry.account.address }] : []))
           : [],
     checkFollowUp: gated(checkFollowUp),
-    readArrival: gated(readArrival),
+    receiveArrivals: (arrivals, delivery) =>
+      receiveArrivals(arrivals, { ...delivery, read: gated(readArrival), background }),
     sendFromWorkflow: gated(sendFromWorkflow),
     sendAndFile: gated(sendAndFile),
     sendsWithoutAsking: gated(sendsWithoutAsking),
@@ -2188,6 +2299,7 @@ export function createEmailService(options: EmailServiceOptions): EmailService {
     list: gated(list),
     thread: gated(thread),
     apply: gated(apply),
+    conversationRefs: gated(conversationRefs),
     send: gated(send),
     saveDraft: gated(saveDraft),
     deleteDraft: gated(deleteDraft),

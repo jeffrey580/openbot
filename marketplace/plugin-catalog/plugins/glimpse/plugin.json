@@ -1,8 +1,8 @@
 {
   "slug": "glimpse",
   "name": "Glimpse",
-  "tagline": "Google Trends and search volume",
-  "description": "Glimpse lets agents compare keywords, spot seasonal patterns, and estimate search volumes by country. Sign in through your browser. Free usage is limited, and paid calls are off by default.",
+  "tagline": "Google Trends and estimated search volumes",
+  "description": "Compare keywords, analyze seasonality, and track demand with Google Trends data and estimated absolute search volumes. Explore five years of historical data worldwide or by country. Sign in through your browser. Free usage is limited, and paid calls are off by default.",
   "category": "research",
   "creatorName": "Glimpse",
   "iconUrl": "https://meetglimpse.com/favicon.svg",

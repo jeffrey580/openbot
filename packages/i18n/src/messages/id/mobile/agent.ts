@@ -78,6 +78,7 @@ export const messages = {
   "mobile.agent.files.total": "{name} menggunakan {size}",
   "mobile.agent.files.chatsBySize": "Obrolan menurut ukuran",
   "mobile.agent.files.fileCount": { other: "{count} file" },
+  "mobile.agent.files.fileCountMore": { other: "{count}+ file" },
   "mobile.agent.files.messageCount": { other: "{count} pesan" },
   "mobile.agent.files.files": "File",
   "mobile.agent.files.empty": "File yang Anda kirim ke {name} dan file buatannya muncul di sini.",
@@ -430,6 +431,12 @@ export const messages = {
   "mobile.agent.host.automation": "Skrip lokal",
   "mobile.agent.host.automationFooter":
     "Izinkan skrip di host mengirim pesan, menjalankan rutinitas, menjawab pertanyaan, serta menyetujui atau menolak permintaan",
+  "mobile.agent.host.automationOff": "Nonaktif",
+  "mobile.agent.host.automationView": "Hanya lihat",
+  "mobile.agent.host.automationFull": "Penuh",
+  "mobile.agent.host.automationFooterOff": "Skrip lokal tidak dapat melihat atau mengontrol agen ini.",
+  "mobile.agent.host.automationFooterView":
+    "Skrip lokal dapat membaca nama, avatar, dan status agen ini. Skrip tidak dapat mengirim pesan, menjalankan rutinitas, atau menyetujui permintaan.",
   "mobile.agent.host.failed": "Gagal mengubah pengaturan ini.",
   "mobile.agent.host.unsupported": "Host ini tidak dapat mengubah pengaturan ini dari perangkat jarak jauh.",
   "mobile.agent.backupModels.title": "Model cadangan",

@@ -1889,7 +1889,7 @@ export const messages = {
     "Bei welchen Transaktionen dieses Monats fehlt ein Beleg oder eine Notiz?",
   "marketplace.plugin.metaAds.tagline": "Facebook- und Instagram-Werbekampagnen",
   "marketplace.plugin.metaAds.description":
-    "Wenn Facebook „App inactive“ anzeigt, kann sich dein Konto nicht über diese Anmelde-App verbinden. Frag deine Serveradministration, ob deine Organisation eine genehmigte Meta-App hat. Mit Zugriff können Agenten die Ergebnisse von Kampagnen, Anzeigengruppen und Anzeigen lesen und Änderungen an Kampagnen entwerfen, in den Werbekonten, die du verwaltest.",
+    "Agenten können die Ergebnisse von Kampagnen, Anzeigengruppen und Anzeigen lesen und Änderungen an Kampagnen entwerfen, in den Werbekonten, die du verwaltest.",
   "marketplace.plugin.metaAds.app":
     "Kampagnenberichte und Kampagnenverwaltung, über den MCP-Server von Meta mit Anmeldung im Browser.",
   "marketplace.plugin.metaAds.prompt.performance":
@@ -2288,9 +2288,9 @@ export const messages = {
   "marketplace.plugin.searchatlas.prompt.audit":
     "Fasse die wichtigsten Probleme aus meinem neuesten Site-Audit zusammen.",
   "marketplace.plugin.searchatlas.prompt.outline": "Entwirf eine Gliederung für einen Blogbeitrag über lokales SEO.",
-  "marketplace.plugin.glimpse.tagline": "Google Trends und Suchvolumen",
+  "marketplace.plugin.glimpse.tagline": "Google Trends und geschätztes Suchvolumen",
   "marketplace.plugin.glimpse.description":
-    "Mit Glimpse können Agenten Suchbegriffe vergleichen, saisonale Muster erkennen und das Suchvolumen nach Land schätzen. Melde dich im Browser an. Die kostenlose Nutzung ist begrenzt. Kostenpflichtige Anfragen sind standardmäßig deaktiviert.",
+    "Vergleiche Keywords, analysiere saisonale Muster und verfolge die Nachfrage anhand von Google-Trends-Daten und der geschätzten absoluten Anzahl von Suchanfragen. Erkunde Daten aus fünf Jahren weltweit oder nach Land. Melde dich im Browser an. Die kostenlose Nutzung ist begrenzt. Kostenpflichtige Anfragen sind standardmäßig deaktiviert.",
   "marketplace.plugin.glimpse.app": "Erkunde mit Glimpse das Suchinteresse und das geschätzte Suchvolumen.",
   "marketplace.plugin.glimpse.prompt.coffee": "Wann ist das Suchinteresse an Kaffee in den USA am höchsten?",
   "marketplace.plugin.glimpse.prompt.pickleball":
@@ -2886,7 +2886,7 @@ export const messages = {
     "Löscht diese Fähigkeit aus der Fähigkeiten-Bibliothek. Agenten, die sie haben, verlieren sie auch.",
   "marketplace.skills.library.confirmTitle": "„{name}“ löschen?",
   "marketplace.skills.library.confirmDescription":
-    "Die Fähigkeit wird aus der Fähigkeiten-Bibliothek gelöscht. Das lässt sich nicht rückgängig machen.",
+    "Die Fähigkeit wird aus der Fähigkeiten-Bibliothek gelöscht. Wenn der Workflow-Chat sie hat, verliert er sie auch. Das lässt sich nicht rückgängig machen.",
   "marketplace.skills.library.confirm": "Fähigkeit löschen",
   "marketplace.skills.library.removedFrom": {
     one: "Von {count} Agent entfernt",
@@ -2902,7 +2902,7 @@ export const messages = {
     other: "{count} Fähigkeiten löschen?",
   },
   "marketplace.skills.library.confirmManyDescription":
-    "Kein Agent hat diese Fähigkeiten. Sie werden aus der Fähigkeiten-Bibliothek gelöscht. Das lässt sich nicht rückgängig machen.",
+    "Diese Fähigkeiten werden aus der Fähigkeiten-Bibliothek gelöscht. Wenn der Workflow-Chat eine davon hat, verliert er sie auch. Das lässt sich nicht rückgängig machen.",
   "marketplace.skills.library.confirmMany": { one: "{count} Fähigkeit löschen", other: "{count} Fähigkeiten löschen" },
   "marketplace.notice.agentAdded": "{name} hinzugefügt.",
   "marketplace.notice.agentUpdated": "{name} aktualisiert.",

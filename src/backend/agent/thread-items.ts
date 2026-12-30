@@ -498,8 +498,10 @@ export function refusesUnreadableSound(provider: AgentProvider | undefined, refu
   return provider === "codex" && refusedFailure === sourceText("error.provider.codexAudioUnreadable");
 }
 
-function isGeneralOpenCodeRefusal(provider: AgentProvider, refusedFailure: string | null): boolean {
-  if (provider !== "opencode" || refusedFailure === null) return false;
+function isGeneralRefusal(provider: AgentProvider, refusedFailure: string | null): boolean {
+  if (refusedFailure === null) return false;
+  if (provider === "grok") return sourceTextValues(refusedFailure, "error.provider.grokRequestRefused") !== null;
+  if (provider !== "opencode") return false;
   return (
     refusedFailure === sourceText("error.provider.opencodeSessionRejected") ||
     sourceTextValues(refusedFailure, "error.provider.opencodeRequestRefused") !== null
@@ -510,9 +512,10 @@ export function continuesInNewSession(provider: AgentProvider, refusedFailure: s
   return (
     refusesUnreadableFile(provider, refusedFailure) ||
     refusesUnreadableSound(provider, refusedFailure) ||
-    isGeneralOpenCodeRefusal(provider, refusedFailure) ||
+    isGeneralRefusal(provider, refusedFailure) ||
     refusedFailure === sourceText("error.provider.antigravitySessionRejected") ||
     refusedFailure === sourceText("error.provider.claudeContextFull") ||
+    refusedFailure === sourceText("error.provider.duplicateToolResult", { provider: agentProviderName(provider) }) ||
     ((runsOnPiClient(provider) || provider === "antigravity") &&
       refusedFailure === sourceText("error.provider.requestTooLarge", { provider: agentProviderName(provider) }))
   );
@@ -520,13 +523,15 @@ export function continuesInNewSession(provider: AgentProvider, refusedFailure: s
 
 const REFUSED_REQUEST_REASON_LIMIT = 150;
 
-export function refusedRequestFailure(message: string): string {
+export function refusedRequestFailure(provider: AgentProvider, message: string): string {
   const reason = sourceTextValues(message, "error.provider.opencodeProviderFailed")?.detail ?? message;
   const detail = shownFailureDetail(
     reason.replace(/^RequestError:\s*Internal error:\s*/u, ""),
     REFUSED_REQUEST_REASON_LIMIT,
   );
-  return sourceText("error.provider.opencodeRequestRefused", { detail });
+  return provider === "grok"
+    ? sourceText("error.provider.grokRequestRefused", { detail })
+    : sourceText("error.provider.opencodeRequestRefused", { detail });
 }
 
 export function isMissingProviderSessionError(error: unknown, provider: AgentProvider): boolean {
@@ -1057,6 +1062,24 @@ export function toolResultText(
   const parts = resultParts(item);
   const summarized = summary(parts.join("\n"));
   return boundedResultText(item, summarized === null ? parts : [summarized], redact);
+}
+
+export const WEB_SEARCH_STEP = "web_search";
+
+export function webSearchText(item: ThreadItem, redact: (text: string) => string): string | null {
+  if (item.type !== "webSearch" || toolFailed(item)) return null;
+  const action = getRecord(item, "action");
+  const asked = [getString(item, "query"), getString(action, "url")].find((text) => text?.trim());
+  const results = Array.isArray(item.results) ? item.results : null;
+  const found = (results ?? []).flatMap((result) => {
+    const parts = [getString(result, "title"), getString(result, "url")].filter(Boolean);
+    return parts.length > 0 ? [parts.join(" ")] : [];
+  });
+  const parts = [
+    ...(asked ? [JSON.stringify(asked)] : []),
+    ...(found.length > 0 ? [`found ${found.join("; ")}`] : results?.length === 0 ? ["found nothing"] : []),
+  ];
+  return parts.length > 0 ? boundedResultText(item, [parts.join(": ")], redact) : null;
 }
 
 const PICTURE_PART_TYPES: ReadonlySet<string> = new Set(["image", "inputImage"]);

@@ -355,6 +355,8 @@ export const messages = {
     "Bu model, bu sohbetteki bir dosyayı veya görseli okuyamıyor. OpenBot, sohbet geçmişiyle yeni bir OpenCode oturumu başlattı. Mesajınızı dosya olmadan yeniden gönderin veya dosya okuyabilen bir model seçin. Bu modeli özel bir sağlayıcıya eklediyseniz, ayarlarında “Kabul eder” altındaki “Görseller” seçeneğini kaldırın.",
   "error.provider.opencodeOutOfMemory":
     "Model sunucusunun belleği bu sohbet için yetmedi. Yeni bir sohbet başlatın ya da modeli daha küçük bir bağlam uzunluğuyla yükleyin ve OpenBot'taki sağlayıcı ayarlarına aynı pencereyi girin.",
+  "error.provider.modelServerContextFull":
+    "Model sunucusunda boş bağlam kalmadı; büyük olasılıkla başka sohbetler onu aynı anda kullanıyordu. Bitmelerini bekleyin, sonra tekrar deneyin. Bu yine olursa ve modeli kendiniz çalıştırıyorsanız, modeli daha büyük bir bağlam uzunluğuyla yükleyin.",
   "error.provider.opencodeContextTooSmall":
     "Bu sohbet modelin bağlam penceresine sığmıyor. Ollama veya LM Studio'da modeli daha büyük bir bağlam uzunluğuyla yükleyin ve OpenBot'taki sağlayıcı ayarlarına aynı pencereyi girin. Ya da daha büyük bir model seçin.",
   "error.provider.customEndpointContextTooSmall":
@@ -469,6 +471,8 @@ export const messages = {
     "{provider} bazı adımları uyguladı ama yanıt vermedi. Yeniden denemeden önce ajana ne yaptığını sorun.",
   "error.provider.routineNoReport":
     "{provider} bazı adımları uyguladı ama rapor göndermedi. Rutini yeniden çalıştırmadan önce çalıştırmayı açıp ajanın ne yaptığına bakın.",
+  "error.provider.workflowStepNoAnswer":
+    "{provider} bir şeyler yaptı ama bu adım için yanıt yazmadı. Adımı yeniden çalıştırmadan önce ajanın sohbetini açıp ne yaptığına bakın.",
   "error.provider.acpRefusedNoReason": "{provider} yanıt vermeden durdu. Mesajı yeniden gönderin.",
   "error.provider.channelNoAnswer":
     "{provider} turu yanıt vermeden bitirdi. Kanalda görevi yeniden çalıştırmak için Devam et'e, başka bir üyeye vermek için Yeniden ata'ya tıklayın.",
@@ -538,6 +542,8 @@ export const messages = {
     "Grok hizmetine bağlanamıyor. İnternet bağlantınızı kontrol edin, ardından mesajı yeniden gönderin.",
   "error.provider.grokRefused":
     "Grok modeli bu isteği reddetti. İsteği değiştirin veya bu ajan için başka bir model seçin, ardından yeniden deneyin.\n{detail}",
+  "error.provider.grokRequestRefused":
+    "Model sağlayıcısı bu sohbeti reddetti. OpenBot, sohbet geçmişiyle yeni bir Grok oturumu başlattı. Bu hata yeniden görünürse mesajınızı yeni bir mesaj dizisinde gönderin veya başka bir model seçin.\n{detail}",
   "error.provider.kiroNeedsV3Engine":
     '{provider} eski motoruyla bu ajanın araçlarını kullanamıyor. Bu özel ACP ajanını düzenleyin, Argümanlar bölümünün sonuna "--agent-engine=v3" ekleyin ve mesajı yeniden gönderin. Kiro CLI 2.36 veya üzeri gerekir.',
   "error.provider.antigravityRemoteWindowsSignIn":
@@ -553,6 +559,7 @@ export const messages = {
     "Cursor, oturum bilgilerinizle sunucusuna bağlanamadı. İnternet bağlantınızı kontrol edin, ardından Cursor'da yeniden oturum açın.",
   "error.provider.copilotAccountRefused":
     "GitHub bu hesabın Copilot CLI kullanmasına izin vermiyor. Yeniden oturum açmak işe yaramaz. GitHub kuruluşunuzun yöneticisinden Copilot CLI ilkesini açmasını isteyin veya Copilot planınızı kontrol edin.",
+  "error.provider.cursorCommandNoResult": "Cursor bu komut için sonuç döndürmedi. Komut çalıştırılmamış olabilir.",
   "error.provider.cursorNoModels":
     'Cursor model listesini göndermedi. Cursor’a yeniden giriş yapmak için "Bağlan"ı seçin. Bu mesaj kalırsa Cursor planınızın modelleri içerdiğini kontrol edin.',
   "error.provider.geminiNoModels":
@@ -612,6 +619,10 @@ export const messages = {
     "Hermes bu mesaj sırasında bağlantısını kaybetti, bu yüzden işin bitip bitmediğini bilmiyor. Mesajı yeniden göndermeden önce ajanın ne yaptığını kontrol edin.",
   "error.provider.hermesModelSwitchFailed":
     "Hermes bu modele geçemedi. Mesajınızdaki model ve sağlayıcı adlarını kontrol edin veya model seçiciden bu ajan için bir model seçin.",
+  "error.provider.hermesBackgroundTaskOff":
+    "Hermes başlatılamıyor çünkü arka plan görevi Windows'ta kapalı. Görev Zamanlayıcı'yı açın, Hermes görevine sağ tıklayın ve Etkinleştir'i seçin. Ardından OpenBot'u yeniden başlatın.",
+  "error.provider.hermesBackgroundServiceUnavailable":
+    "Hermes arka plan hizmetini başlatamıyor, bu yüzden Hermes ajanları şu anda çalışamıyor. Diğer ajanlarınız çalışmaya devam ediyor. Hermes'i çalıştıran bilgisayardaki Hermes kurulumunu kontrol edin, ardından OpenBot'u yeniden başlatın.",
   "error.provider.copilotThinkingRejected":
     "GitHub Copilot bu modeli kullanamadı: model, düşünme ayarını kabul etmedi. Bu ajan için başka bir model seçin, sonra mesajınızı yeniden gönderin.",
   "error.provider.copilotAnswerIncomplete":

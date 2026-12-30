@@ -76,7 +76,13 @@ export function parseVoiceTranscription(input: unknown): VoiceTranscriptionInput
     throw new Error("Voice audio must be a 16 kHz mono PCM WAV file.");
   }
   const context = parseVoiceTranscriptionContext(input.context);
-  return context ? { audio, context } : { audio };
+  if (input.clearSpeechOnly !== undefined && typeof input.clearSpeechOnly !== "boolean")
+    throw new Error("The clear speech option must be true or false.");
+  return {
+    audio,
+    ...(context ? { context } : {}),
+    ...(input.clearSpeechOnly ? { clearSpeechOnly: true } : {}),
+  };
 }
 
 const CONTEXT_TITLE_LIMIT = 256;
@@ -183,6 +189,17 @@ export function parseVoiceSpeechCheck(input: unknown): VoiceSpeechCheckInput {
   return { pcm: input.pcm };
 }
 
+export function parseVoiceTurn(input: unknown): Uint8Array {
+  if (
+    !(input instanceof Uint8Array) ||
+    input.byteLength < 2 ||
+    input.byteLength % 2 !== 0 ||
+    input.byteLength > VOICE_AUDIO_LIMITS.turnSamples * 2
+  )
+    throw new Error("Invalid Smart Turn audio.");
+  return input;
+}
+
 export function parseSpeechSettings(input: unknown): SpeechSettings {
   if (
     !isObject(input) ||
@@ -196,6 +213,7 @@ export function parseSpeechSettings(input: unknown): SpeechSettings {
     !(input.codexLiveVoice === null || isCodexLiveVoice(input.codexLiveVoice)) ||
     !(input.codexLiveModel === null || isCodexLiveModel(input.codexLiveModel)) ||
     typeof input.geminiLive !== "boolean" ||
+    typeof input.smartTurn !== "boolean" ||
     !isVoiceTurnPause(input.turnPauseMs)
   ) {
     throw new Error("Speech settings need a known model, voice, speed and pause.");
@@ -211,6 +229,7 @@ export function parseSpeechSettings(input: unknown): SpeechSettings {
     codexLiveVoice: input.codexLiveVoice,
     codexLiveModel: input.codexLiveModel,
     geminiLive: input.geminiLive,
+    smartTurn: input.smartTurn,
     turnPauseMs: input.turnPauseMs,
   };
 }

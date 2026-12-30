@@ -1824,7 +1824,7 @@ export const messages = {
     "Bij welke transacties van deze maand ontbreekt een bonnetje of een notitie?",
   "marketplace.plugin.metaAds.tagline": "Advertentiecampagnes op Facebook en Instagram",
   "marketplace.plugin.metaAds.description":
-    "Als Facebook “App inactive” toont, kan je account niet verbinden via deze login-app. Vraag je serverbeheerder of je organisatie een goedgekeurde Meta-app heeft. Met toegang kunnen agents de resultaten van campagnes, advertentiesets en advertenties lezen en conceptwijzigingen voor campagnes schrijven in de advertentieaccounts die je beheert.",
+    "Agents kunnen de resultaten van campagnes, advertentiesets en advertenties lezen en conceptwijzigingen voor campagnes schrijven in de advertentieaccounts die je beheert.",
   "marketplace.plugin.metaAds.app":
     "Campagnerapportage en campagnebeheer, via de MCP-server van Meta met browserlogin.",
   "marketplace.plugin.metaAds.prompt.performance":
@@ -2204,9 +2204,9 @@ export const messages = {
   "marketplace.plugin.searchatlas.prompt.audit": "Vat de belangrijkste problemen uit mijn laatste site-audit samen.",
   "marketplace.plugin.searchatlas.prompt.outline":
     "Schrijf een concept voor de opzet van een blogbericht over lokale SEO.",
-  "marketplace.plugin.glimpse.tagline": "Google Trends en zoekvolume",
+  "marketplace.plugin.glimpse.tagline": "Google Trends en geschatte zoekvolumes",
   "marketplace.plugin.glimpse.description":
-    "Met Glimpse kunnen agents zoekwoorden vergelijken, seizoenspatronen herkennen en het zoekvolume per land schatten. Meld je aan via je browser. Gratis gebruik is beperkt en betaalde aanvragen staan standaard uit.",
+    "Vergelijk zoekwoorden, analyseer seizoenspatronen en volg de vraag met gegevens van Google Trends en schattingen van het totale aantal zoekopdrachten. Bekijk vijf jaar aan historische gegevens wereldwijd of per land. Meld je aan via je browser. Gratis gebruik is beperkt en betaalde aanvragen staan standaard uit.",
   "marketplace.plugin.glimpse.app": "Verken de zoekinteresse en het geschatte zoekvolume met Glimpse.",
   "marketplace.plugin.glimpse.prompt.coffee": "Wanneer is de zoekinteresse in koffie in de VS het grootst?",
   "marketplace.plugin.glimpse.prompt.pickleball":
@@ -2784,7 +2784,7 @@ export const messages = {
     "Verwijdert deze vaardigheid uit de vaardighedenbibliotheek. Agents die haar hebben, verliezen haar ook.",
   "marketplace.skills.library.confirmTitle": '"{name}" verwijderen?',
   "marketplace.skills.library.confirmDescription":
-    "De vaardigheid wordt uit de vaardighedenbibliotheek verwijderd. Dit kun je niet ongedaan maken.",
+    "De vaardigheid wordt uit de vaardighedenbibliotheek verwijderd. Als de workflowchat haar heeft, raakt die haar ook kwijt. Dit kun je niet ongedaan maken.",
   "marketplace.skills.library.confirm": "Vaardigheid verwijderen",
   "marketplace.skills.library.removedFrom": {
     one: "Verwijderd bij {count} agent",
@@ -2800,7 +2800,7 @@ export const messages = {
     other: "{count} vaardigheden verwijderen?",
   },
   "marketplace.skills.library.confirmManyDescription":
-    "Geen agent heeft deze vaardigheden. Ze worden uit de vaardighedenbibliotheek verwijderd. Dit kun je niet ongedaan maken.",
+    "Deze vaardigheden worden uit de vaardighedenbibliotheek verwijderd. Als de workflowchat er een heeft, raakt die hem ook kwijt. Dit kun je niet ongedaan maken.",
   "marketplace.skills.library.confirmMany": {
     one: "{count} vaardigheid verwijderen",
     other: "{count} vaardigheden verwijderen",

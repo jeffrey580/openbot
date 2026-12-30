@@ -686,6 +686,7 @@ export class HostService extends EventEmitter<HostEvents> {
           store: options.store,
           appVersion: options.appVersion,
           transferDirectory: join(options.logDirectory ?? ".openbot-remote", "transfers"),
+          readCompatibility: (protocol) => this.#api.readCompatibility(protocol),
           renewSignal: (hostId, failedSignalUrl) =>
             Effect.gen(function* () {
               const issueTicket = options.issueRemoteHostTicket;
@@ -932,8 +933,10 @@ export class HostService extends EventEmitter<HostEvents> {
       if (this.#boundAccountId !== undefined) {
         this.#runtimeGeneration += 1;
         yield* this.#attemptTeardown(this.#stopRuntime());
-        yield* this.#attemptTeardown(this.#startOperation ? Fiber.join(this.#startOperation) : Effect.void);
-        yield* this.#attemptTeardown(this.#stopRuntime());
+        if (this.#startOperation) {
+          yield* this.#attemptTeardown(Fiber.join(this.#startOperation));
+          yield* this.#attemptTeardown(this.#stopRuntime());
+        }
       }
       let activated = false;
       return yield* Effect.gen({ self: this }, function* () {
@@ -989,7 +992,7 @@ export class HostService extends EventEmitter<HostEvents> {
       background = false,
       enabledOnLaunch = false,
     ): Effect.fn.Return<HostStatus, RemoteWorkflowError> {
-      if (this.#options.defaultServerDeleted)
+      if (this.#options.defaultServerDeleted || this.#options.store.leftHost(this.#signedInAccountId()))
         return yield* new RemoteWorkflowError({ cause: new Error(sourceText("error.remote.localServerNotFound")) });
       const optionalRegisterRemoteHost = this.#options.registerRemoteHost;
       const optionalUpdateRemoteHostLogo = this.#options.updateRemoteHostLogo;
@@ -1168,8 +1171,10 @@ export class HostService extends EventEmitter<HostEvents> {
   readonly #haltRuntime = Effect.fn("HostService.haltRuntime")(function* (this: HostService) {
     this.#runtimeGeneration += 1;
     yield* this.#stopRuntime();
-    if (this.#startOperation) yield* Fiber.join(this.#startOperation).pipe(Effect.ignore);
-    yield* this.#stopRuntime();
+    if (this.#startOperation) {
+      yield* Fiber.join(this.#startOperation).pipe(Effect.ignore);
+      yield* this.#stopRuntime();
+    }
   });
 
   readonly #uploadHostLook = Effect.fn("HostService.uploadHostLook")(
@@ -1279,6 +1284,7 @@ export class HostService extends EventEmitter<HostEvents> {
   readonly register = Effect.fn("HostService.register")(function* (this: HostService) {
     if (this.#options.defaultServerDeleted || this.#boundAccountId !== this.#signedInAccountId()) return;
     if (!this.#options.store.configured) {
+      if (this.#options.store.leftHost(this.#signedInAccountId())) return;
       yield* this.configure({ serverName: "OpenBot" }, true);
       return;
     }
@@ -1594,8 +1600,10 @@ export class HostService extends EventEmitter<HostEvents> {
       this.#loggedStartFailure = null;
       this.#setStatus({ phase: "stopping", message: sourceText("status.host.stopping") });
       yield* this.#stopRuntime();
-      if (this.#startOperation) yield* Fiber.join(this.#startOperation);
-      yield* this.#stopRuntime();
+      if (this.#startOperation) {
+        yield* Fiber.join(this.#startOperation);
+        yield* this.#stopRuntime();
+      }
       if (this.#options.store.getIdentity()?.serverId !== serverId) return this.getStatus();
       if (persistPreference && serverId) yield* this.#options.store.setEnabledOnLaunch(serverId, false);
       this.#setStatus({
@@ -1627,6 +1635,8 @@ export class HostService extends EventEmitter<HostEvents> {
           name: member.name,
           avatarUrl: member.avatarUrl,
           ...(isAvatarColor(member.chatColor) ? { chatColor: member.chatColor } : {}),
+          ...(member.licensed === true ? { licensed: true } : {}),
+          ...(member.guest === true ? { guest: true } : {}),
           role: member.role,
           createdAt: new Date(member.createdAt).toISOString(),
           disabled: member.status !== "active",
@@ -1846,9 +1856,12 @@ export class HostService extends EventEmitter<HostEvents> {
           email: updated.email,
           name: updated.name,
           avatarUrl: updated.avatarUrl,
+          ...(updated.chatColor ? { chatColor: updated.chatColor } : {}),
           role: updated.role,
           createdAt: new Date(updated.createdAt).toISOString(),
           disabled: updated.status !== "active",
+          ...(updated.licensed ? { licensed: true } : {}),
+          ...(updated.guest ? { guest: true } : {}),
         };
       }
       const before = this.#options.store.listStoredMembers();

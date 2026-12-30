@@ -314,6 +314,8 @@ export const messages = {
     "此模型無法讀取該對話中的檔案或圖片。OpenBot 已帶著對話歷史開啟了新的 OpenCode 會話。請不帶檔案重新發送訊息，或選擇能讀取檔案的模型。如果你把此模型新增到了自定義供應商，請在其設定的「接受」中取消勾選「圖片」。",
   "error.provider.opencodeOutOfMemory":
     "模型伺服器的記憶體不足以處理此聊天。請開始新的聊天，或以更小的上下文長度載入模型，並在 OpenBot 中該模型提供方的設定裡填寫相同的視窗。",
+  "error.provider.modelServerContextFull":
+    "模型伺服器沒有可用的上下文了，可能是因為其他聊天同時在使用它。請等它們完成後重試。如果再次出現此問題，並且模型由你自己執行，請以更大的上下文長度載入模型。",
   "error.provider.opencodeContextTooSmall":
     "此聊天超出了模型的上下文視窗。請在 Ollama 或 LM Studio 中以更大的上下文長度載入模型，並在 OpenBot 中該模型提供方的設定裡填寫相同的視窗。或者選擇更大的模型。",
   "error.provider.customEndpointContextTooSmall":
@@ -414,6 +416,8 @@ export const messages = {
   "error.provider.stepsWithoutAnswer": "{provider} 執行了一些步驟，但沒有給出回答。重試之前，請先問問助手做了什麼。",
   "error.provider.routineNoReport":
     "{provider} 執行了一些步驟，但沒有傳送報告。再次執行該自動化任務之前，請開啟這次執行，檢視智慧體做了什麼。",
+  "error.provider.workflowStepNoAnswer":
+    "{provider} 做了一些工作，但沒有為此步驟寫出回答。再次執行該步驟之前，請開啟智慧體的聊天，檢視它做了什麼。",
   "error.provider.acpRefusedNoReason": "{provider} 已停止，沒有給出回答。請重新發送訊息。",
   "error.provider.channelNoAnswer":
     "{provider} 結束本輪對話時沒有給出回答。請在頻道中點選「繼續」再次執行任務，或點選「重新分配」將它交給其他成員。",
@@ -476,6 +480,8 @@ export const messages = {
   "error.provider.antigravityConnectionLost": "Gemini 與其代理的連線已斷開，已停止。請傳送一條訊息以繼續。",
   "error.provider.grokConnectionFailed": "Grok 無法連線到其服務。請檢查網路連線，然後重新發送訊息。",
   "error.provider.grokRefused": "Grok 模型拒絕了此請求。請修改請求，或為此智慧體選擇其他模型，然後重試。\n{detail}",
+  "error.provider.grokRequestRefused":
+    "模型提供方拒絕了這個對話。OpenBot 已帶著聊天記錄開啟新的 Grok 會話。如果這個錯誤再次出現，請在新討論串中傳送訊息，或換一個模型。\n{detail}",
   "error.provider.kiroNeedsV3Engine":
     "{provider} 在舊引擎上無法使用該助手的工具。編輯該自定義 ACP 助手，在命令引數末尾新增「--agent-engine=v3」，然後重新發送訊息。需要 Kiro CLI 2.36 或更高版本。",
   "error.provider.antigravityRemoteWindowsSignIn":
@@ -491,6 +497,7 @@ export const messages = {
     "Cursor 無法使用你的登入資訊連線到其伺服器。請檢查網路連線，然後重新登入 Cursor。",
   "error.provider.copilotAccountRefused":
     "GitHub 不允許此帳戶使用 Copilot CLI。重新登入無法解決。請讓你的 GitHub 組織管理員開啟 Copilot CLI 策略，或檢查你的 Copilot 方案。",
+  "error.provider.cursorCommandNoResult": "Cursor 沒有返回此命令的結果。該命令可能沒有執行。",
   "error.provider.cursorNoModels":
     "Cursor 沒有傳送模型清單。請選擇「連線」，重新登入 Cursor。如果此訊息仍然存在，請確認你的 Cursor 方案包含模型。",
   "error.provider.geminiNoModels":
@@ -541,6 +548,10 @@ export const messages = {
     "Hermes 在處理這條訊息時連線斷開，因此不知道工作是否已完成。重新發送訊息前，請先檢查智慧體做了什麼。",
   "error.provider.hermesModelSwitchFailed":
     "Hermes 無法切換到該模型。請檢查訊息中的模型名稱和供應商名稱，或在模型選擇器中為此智慧體選擇一個模型。",
+  "error.provider.hermesBackgroundTaskOff":
+    "Hermes 無法啟動，因為它的背景任務在 Windows 中已關閉。請開啟「任務計劃程式」，右鍵點選 Hermes 任務並選擇「啟用」，然後重新啟動 OpenBot。",
+  "error.provider.hermesBackgroundServiceUnavailable":
+    "Hermes 無法啟動其背景服務，因此 Hermes 智慧體目前無法工作。你的其他智慧體仍可正常工作。請檢查執行 Hermes 的電腦上的 Hermes 安裝，然後重新啟動 OpenBot。",
   "error.provider.copilotThinkingRejected":
     "GitHub Copilot 無法使用此模型：模型不接受其思考設定。請為此 Agent 選擇其他模型，然後重新發送訊息。",
   "error.provider.copilotAnswerIncomplete": "模型在完成回答前停止了。請重新發送訊息，或為此 Agent 選擇其他模型。",

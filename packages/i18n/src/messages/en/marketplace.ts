@@ -1731,7 +1731,7 @@ export const messages = defineMessages("marketplace", {
   "marketplace.plugin.mercury.prompt.receipts": "Which transactions this month are missing a receipt or a note?",
   "marketplace.plugin.metaAds.tagline": "Facebook and Instagram ad campaigns",
   "marketplace.plugin.metaAds.description":
-    "If Facebook shows “App inactive”, your account cannot connect through this sign-in app. Ask your server administrator if your organization has an approved Meta app. With access, agents can read campaign, ad set and ad results and draft changes to campaigns in the ad accounts you manage.",
+    "Agents can read campaign, ad set and ad results and draft changes to campaigns in the ad accounts you manage.",
   "marketplace.plugin.metaAds.app":
     "Campaign reporting and campaign management, over Meta's MCP server with browser sign-in.",
   "marketplace.plugin.metaAds.prompt.performance":
@@ -2080,9 +2080,9 @@ export const messages = defineMessages("marketplace", {
   "marketplace.plugin.searchatlas.prompt.lostRank": "Which keywords for my site lost rank this week?",
   "marketplace.plugin.searchatlas.prompt.audit": "Summarize the top issues from my latest site audit.",
   "marketplace.plugin.searchatlas.prompt.outline": "Draft an outline for a blog post about local SEO.",
-  "marketplace.plugin.glimpse.tagline": "Google Trends and search volume",
+  "marketplace.plugin.glimpse.tagline": "Google Trends and estimated search volumes",
   "marketplace.plugin.glimpse.description":
-    "Glimpse lets agents compare keywords, spot seasonal patterns, and estimate search volumes by country. Sign in through your browser. Free usage is limited, and paid calls are off by default.",
+    "Compare keywords, analyze seasonality, and track demand with Google Trends data and estimated absolute search volumes. Explore five years of historical data worldwide or by country. Sign in through your browser. Free usage is limited, and paid calls are off by default.",
   "marketplace.plugin.glimpse.app": "Explore search interest and estimated search volumes with Glimpse.",
   "marketplace.plugin.glimpse.prompt.coffee": "When does search interest in coffee peak in the US?",
   "marketplace.plugin.glimpse.prompt.pickleball":
@@ -2628,7 +2628,7 @@ export const messages = defineMessages("marketplace", {
     "Deletes this skill from the skill library. Agents that have it lose it too.",
   "marketplace.skills.library.confirmTitle": 'Delete "{name}"?',
   "marketplace.skills.library.confirmDescription":
-    "This deletes the skill from the skill library. You can't undo this.",
+    "This deletes the skill from the skill library. If the workflow chat has it, it loses it too. You can't undo this.",
   "marketplace.skills.library.confirm": "Delete skill",
   "marketplace.skills.library.removedFrom": { one: "Removed from {count} agent", other: "Removed from {count} agents" },
   "marketplace.skills.library.unused": "Not on any agent",
@@ -2638,7 +2638,7 @@ export const messages = defineMessages("marketplace", {
   "marketplace.skills.library.toDelete": "Skills to delete",
   "marketplace.skills.library.confirmManyTitle": { one: "Delete {count} skill?", other: "Delete {count} skills?" },
   "marketplace.skills.library.confirmManyDescription":
-    "No agent has these skills. This deletes them from the skill library. You can't undo this.",
+    "This deletes these skills from the skill library. If the workflow chat has one of them, it loses it too. You can't undo this.",
   "marketplace.skills.library.confirmMany": { one: "Delete {count} skill", other: "Delete {count} skills" },
 
   "marketplace.notice.agentAdded": "{name} added.",

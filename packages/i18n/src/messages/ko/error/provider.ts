@@ -354,6 +354,8 @@ export const messages = {
     "이 모델은 이 채팅의 파일이나 이미지를 읽을 수 없어요. OpenBot이 채팅 기록으로 새 OpenCode 세션을 시작했어요. 파일 없이 메시지를 다시 보내거나, 파일을 읽을 수 있는 모델을 선택하세요. 이 모델을 사용자 지정 제공자에 추가했다면 설정의 '입력'에서 '이미지'를 해제하세요.",
   "error.provider.opencodeOutOfMemory":
     "모델 서버의 메모리가 이 채팅에 부족합니다. 새 채팅을 시작하거나, 더 작은 컨텍스트 길이로 모델을 불러오고 OpenBot의 제공자 설정에 같은 창을 입력하세요.",
+  "error.provider.modelServerContextFull":
+    "모델 서버에 남은 컨텍스트가 없어요. 다른 채팅이 동시에 사용했기 때문일 수 있어요. 다른 채팅이 끝날 때까지 기다린 다음 다시 시도하세요. 이 문제가 다시 발생하고 모델을 직접 실행한다면 더 큰 컨텍스트 길이로 모델을 불러오세요.",
   "error.provider.opencodeContextTooSmall":
     "이 채팅이 모델의 컨텍스트 창에 맞지 않습니다. Ollama 또는 LM Studio에서 더 큰 컨텍스트 길이로 모델을 불러오고, OpenBot의 제공자 설정에 같은 창을 입력하세요. 또는 더 큰 모델을 선택하세요.",
   "error.provider.customEndpointContextTooSmall":
@@ -465,6 +467,8 @@ export const messages = {
     "{provider}이(가) 몇 가지 단계를 실행했지만 답변하지 않았어요. 다시 시도하기 전에 에이전트에게 무엇을 했는지 물어보세요.",
   "error.provider.routineNoReport":
     "{provider}이(가) 몇 가지 단계를 실행했지만 보고서를 보내지 않았어요. 루틴을 다시 실행하기 전에 이 실행을 열어 에이전트가 무엇을 했는지 확인하세요.",
+  "error.provider.workflowStepNoAnswer":
+    "{provider}이(가) 작업을 했지만 이 단계의 답변을 쓰지 않았어요. 단계를 다시 실행하기 전에 에이전트의 채팅을 열어 무엇을 했는지 확인하세요.",
   "error.provider.acpRefusedNoReason": "{provider}이(가) 답변 없이 멈췄어요. 메시지를 다시 보내 주세요.",
   "error.provider.channelNoAnswer":
     "{provider}이(가) 답변 없이 턴을 끝냈어요. 채널에서 '계속'을 눌러 작업을 다시 실행하거나, '다시 배정'을 눌러 다른 멤버에게 넘겨 주세요.",
@@ -533,6 +537,8 @@ export const messages = {
     "Grok이 서비스에 연결할 수 없어요. 인터넷 연결을 확인한 다음 메시지를 다시 보내 주세요.",
   "error.provider.grokRefused":
     "Grok 모델이 이 요청을 거부했어요. 요청을 바꾸거나 이 에이전트에 다른 모델을 선택한 다음 다시 시도해 주세요.\n{detail}",
+  "error.provider.grokRequestRefused":
+    "모델 제공자가 이 채팅을 거부했어요. OpenBot이 채팅 기록으로 새 Grok 세션을 시작했어요. 이 오류가 다시 표시되면 새 스레드에서 메시지를 보내거나 다른 모델을 선택해 주세요.\n{detail}",
   "error.provider.kiroNeedsV3Engine":
     '{provider}이(가) 이전 엔진에서는 이 에이전트의 도구를 쓸 수 없어요. 이 사용자 지정 ACP 에이전트를 편집해 인수 끝에 "--agent-engine=v3"을(를) 추가한 다음 메시지를 다시 보내 주세요. Kiro CLI 2.36 이상이 필요해요.',
   "error.provider.antigravityRemoteWindowsSignIn":
@@ -548,6 +554,8 @@ export const messages = {
     "Cursor가 로그인 정보로 서버에 연결하지 못했어요. 인터넷 연결을 확인한 다음 Cursor에 다시 로그인하세요.",
   "error.provider.copilotAccountRefused":
     "GitHub에서 이 계정의 Copilot CLI 사용을 허용하지 않아요. 다시 로그인해도 해결되지 않아요. GitHub 조직 관리자에게 Copilot CLI 정책을 켜 달라고 요청하거나 Copilot 플랜을 확인하세요.",
+  "error.provider.cursorCommandNoResult":
+    "Cursor가 이 명령의 결과를 보내지 않았습니다. 명령이 실행되지 않았을 수 있습니다.",
   "error.provider.cursorNoModels":
     "Cursor가 모델 목록을 보내지 않았습니다. '연결'을 선택해 Cursor에 다시 로그인하세요. 이 메시지가 계속 표시되면 Cursor 요금제에 모델이 포함되어 있는지 확인하세요.",
   "error.provider.geminiNoModels":
@@ -604,6 +612,10 @@ export const messages = {
     "이 메시지를 처리하는 중에 Hermes의 연결이 끊겨 작업이 완료되었는지 알 수 없습니다. 메시지를 다시 보내기 전에 에이전트가 한 일을 확인하세요.",
   "error.provider.hermesModelSwitchFailed":
     "Hermes가 해당 모델로 전환하지 못했습니다. 메시지의 모델 이름과 제공자 이름을 확인하거나, 모델 선택기에서 이 에이전트의 모델을 선택하세요.",
+  "error.provider.hermesBackgroundTaskOff":
+    "Windows에서 Hermes의 백그라운드 작업이 꺼져 있어 Hermes를 시작할 수 없습니다. 작업 스케줄러를 열고 Hermes 작업을 마우스 오른쪽 버튼으로 클릭한 다음 사용을 선택하세요. 그런 다음 OpenBot을 다시 시작하세요.",
+  "error.provider.hermesBackgroundServiceUnavailable":
+    "Hermes가 백그라운드 서비스를 시작할 수 없어 지금은 Hermes 에이전트가 작동할 수 없습니다. 다른 에이전트는 계속 작동합니다. Hermes를 실행하는 컴퓨터에서 Hermes 설치를 확인한 다음 OpenBot을 다시 시작하세요.",
   "error.provider.copilotThinkingRejected":
     "GitHub Copilot이 이 모델을 사용할 수 없습니다. 모델이 사고 설정을 받아들이지 않았습니다. 이 에이전트에 다른 모델을 선택한 다음 메시지를 다시 보내세요.",
   "error.provider.copilotAnswerIncomplete":

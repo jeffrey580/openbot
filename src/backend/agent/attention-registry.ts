@@ -16,6 +16,7 @@ import type {
   ConversationMessageSender,
   ConversationNearPayment,
   CreditsHold,
+  CreditsHoldFree,
   LocalBrowserSecretResponse,
   MediaApprovalChoice,
   MediaApprovalOffer,
@@ -163,6 +164,7 @@ import {
   detachedPromptResult,
   dynamicPromptResult,
   editedPreviewQuestions,
+  exceededChoiceLimit,
   expiredPromptResult,
   healthAnswered,
   healthCardOpenNote,
@@ -192,12 +194,15 @@ import {
   ROUTINE_TAKEOVER_BLOCKS_OTHER_CHAT,
   reachedCodexApp,
   type SavedLoginSkip,
+  savedLoginStoppedNote,
   savedLoginWaitNote,
   secureSubmitAlertNote,
   skippedLateAnswerText,
   skippedQuestionsText,
   spokenTurnPromptNote,
+  TAKEOVER_RELEASED_BY_MESSAGE,
   type TakeoverPageChange,
+  type TakeoverWaitNotes,
   teammateAnswerNote,
   UNANSWERED_QUESTION_NOTE,
   type UserEndedStep,
@@ -425,7 +430,7 @@ function providerStopsCall(request: AppServerRequest): boolean {
   return request.detachAfterMs !== undefined || request.answerBeforeMs !== undefined;
 }
 
-function providerLimitMs({ detachAfterMs, answerBeforeMs }: AppServerRequest): number {
+export function providerLimitMs({ detachAfterMs, answerBeforeMs }: AppServerRequest): number {
   return Math.min(detachAfterMs ?? Number.POSITIVE_INFINITY, answerBeforeMs ?? Number.POSITIVE_INFINITY);
 }
 
@@ -541,15 +546,27 @@ export interface ApprovalResponder {
   person?: { id: string; canAdminister: boolean };
 }
 
-export interface CreditsHoldCall {
+interface CreditsHoldCall {
   kind: CreditMediaGenerationKind;
   cost: number;
+  paidOnlyModel: string | null;
+}
+
+export interface CreditsHoldFunds {
+  balance: number | null;
+  freeCredits: number;
+}
+
+export interface CreditsHoldOffer extends CreditsHoldFunds {
+  call: CreditsHoldCall;
+  own: number | null;
+  wallet: CreditsHoldWallet;
 }
 
 export interface CreditsHoldWallet {
   agentsAllowed: () => boolean;
   enableAgents: () => Effect.Effect<void, unknown>;
-  balance: () => Effect.Effect<number | null>;
+  funds: () => Effect.Effect<CreditsHoldFunds>;
   own: () => Effect.Effect<number | null>;
 }
 
@@ -598,11 +615,7 @@ export interface CreditsHoldAnswer {
   stopped?: boolean;
 }
 
-interface PendingCreditsHold {
-  call: CreditsHoldCall;
-  balance: number | null;
-  own: number | null;
-  wallet: CreditsHoldWallet;
+interface PendingCreditsHold extends CreditsHoldOffer {
   answer: (answer: CreditsHoldAnswer) => void;
 }
 
@@ -619,6 +632,13 @@ function requestAllowanceKey(approval: AgentApproval, appTool: string | undefine
   return appTool && approval.kind === "permissions"
     ? [approval.turnId, approval.agentId, appTool].join("\u0000")
     : null;
+}
+
+function unusableFreeCredits(credits: number, calls: readonly CreditsHoldCall[]): CreditsHoldFree | null {
+  const models = new Set(calls.map((call) => call.paidOnlyModel));
+  if (credits <= 0 || models.has(null)) return null;
+  const [model = null] = models;
+  return { credits, model: models.size === 1 ? model : null };
 }
 
 function creditsSum(values: readonly number[]): number {
@@ -1040,6 +1060,9 @@ interface PendingBrowserTakeover {
   personCancelled?: true;
   typedPasswordNote?: string;
   secureInputFailed?: string;
+  savedLoginStopped?: true;
+  secureInputWaitNote?: string;
+  answerLate?: () => void;
   userEnded?: UserEndedStep;
   savedLoginNotKept?: string;
   pageReloaded?: true;
@@ -1053,6 +1076,8 @@ interface PendingBrowserTakeover {
   releaseAt: number;
   detached?: true;
   released?: LateAnswerTarget;
+  shown?: true;
+  keptAfterMessage?: true;
   releasedExpiry?: ReturnType<typeof setTimeout>;
   subagent?: true;
 }
@@ -1065,10 +1090,11 @@ function replaceableRoutineTakeover(pending: PendingBrowserTakeover, askingThrea
   return waitsForNextRun(pending) && !pending.submitting && pending.request.threadId !== askingThreadId;
 }
 
-function takeVaultWaitNote(pending: PendingBrowserTakeover): string | undefined {
-  const note = pending.vaultWaitNote;
+function takeWaitNotes(pending: PendingBrowserTakeover): TakeoverWaitNotes {
+  const { vaultWaitNote: vaultSkipped, secureInputWaitNote: secureInput } = pending;
   delete pending.vaultWaitNote;
-  return note;
+  delete pending.secureInputWaitNote;
+  return { ...(vaultSkipped ? { vaultSkipped } : {}), ...(secureInput ? { secureInput } : {}) };
 }
 
 function heldTakeoverKey(tabId: string, threadId: string): string {
@@ -1082,6 +1108,7 @@ function declinedThreadKey(agentId: string, threadId: string): string {
 }
 
 interface HeldTakeoverResult {
+  pending: PendingBrowserTakeover;
   tabId: string;
   threadId: string;
   turnId: string;
@@ -1369,6 +1396,7 @@ export class AttentionRegistry {
     const reason = hold.wallet.agentsAllowed() ? "balance" : "agentsOff";
     const cost = creditsSum(calls.map((call) => call.cost));
     const own = owner && reason === "balance" && hold.own !== null && hold.own >= cost ? hold.own : null;
+    const free = reason === "balance" ? unusableFreeCredits(hold.freeCredits, calls) : null;
     return {
       reason,
       images: calls.filter((call) => call.kind === "image").length,
@@ -1377,6 +1405,7 @@ export class AttentionRegistry {
       balance: hold.balance,
       canEnable,
       ...(own === null ? {} : { own }),
+      ...(free === null ? {} : { free }),
     };
   }
 
@@ -1424,9 +1453,14 @@ export class AttentionRegistry {
     const group = this.#creditsHoldGroup(pending);
     const cost = creditsSum(group.flatMap((other) => (other.creditsHold ? [other.creditsHold.call.cost] : [])));
     const paying = input.action === "own" ? "own" : "balance";
-    const balance = yield* hold.wallet[paying]();
+    const funds = paying === "balance" ? yield* hold.wallet.funds() : null;
+    const balance = funds ? funds.balance : yield* hold.wallet.own();
     if ((paying === "own" && balance === null) || (balance !== null && balance < cost)) {
-      for (const other of group) if (other.creditsHold) other.creditsHold[paying] = balance;
+      for (const { creditsHold } of group) {
+        if (!creditsHold) continue;
+        creditsHold[paying] = balance;
+        if (funds) creditsHold.freeCredits = funds.freeCredits;
+      }
       return this.#creditsHoldSummary(pending, hold, canEnable, owner);
     }
     this.#resolveCreditsHolds(group, {
@@ -1788,6 +1822,12 @@ export class AttentionRegistry {
       const typedTarget = typedText ? this.#lateAnswerTarget(pending.agentId, pending.publicThreadId) : null;
       if (typedOutsideChoices && !typedTarget)
         throw new UnlistedPromptAnswer(sourceText("error.backend.promptChoiceOnly"));
+      const choiceLimit =
+        mcpAnswers === null || pending.detached
+          ? null
+          : exceededChoiceLimit(pending.params, pending.questions, mcpAnswers);
+      if (choiceLimit !== null)
+        throw new UnlistedPromptAnswer(sourceText("error.backend.promptTooManyChoices", { count: choiceLimit }));
       const uiBlockResponse = pending.uiBlock ? uiBlockAnswer(pending.uiBlock.spec, answers, responder) : null;
       const preview = uiBlockResponse ? edit.preview : undefined;
       this.#routines.markRunningForTurn(getString(pending.params, "turnId"));
@@ -2347,6 +2387,7 @@ export class AttentionRegistry {
         return;
       }
     }
+    const stoppedLoginId = input.decision === "submit" ? pending.vaultLoginId : undefined;
     secret.cancel();
     delete pending.secret;
     delete pending.vaultLoginId;
@@ -2356,8 +2397,18 @@ export class AttentionRegistry {
       pending.request.secret = { ...pending.request.secret, requiresReload: true };
     else delete pending.request.secret;
     if (!(yield* this.#beginTakeover(input.requestId, pending))) return;
-    this.#emit({ type: "browser-takeover-requested", request: pending.request });
+    if (stoppedLoginId !== undefined) {
+      pending.savedLoginStopped = true;
+      pending.secureInputWaitNote = savedLoginStoppedNote(
+        stoppedLoginId,
+        pending.secureInputFailed || SECURE_INPUT_CAUSE_UNKNOWN,
+      );
+    }
+    this.#showTakeoverCard(input.requestId, pending);
     this.#emitRuntimeSnapshot();
+    if (stoppedLoginId === undefined) return;
+    if (!pending.subagent && this.#takeoverAnswerTarget(pending.request))
+      this.#detachBrowserTakeover(input.requestId, pending);
   }, Effect.uninterruptible);
 
   #answerWithoutAsking(
@@ -2538,7 +2589,7 @@ export class AttentionRegistry {
     client: AgentClient,
     request: AppServerRequest,
     approval: AgentApproval,
-    hold: { call: CreditsHoldCall; balance: number | null; own: number | null; wallet: CreditsHoldWallet },
+    hold: CreditsHoldOffer,
   ) {
     if (request.signal?.aborted) return { action: "skip" } satisfies CreditsHoldAnswer;
     const answer = Deferred.makeUnsafe<CreditsHoldAnswer>();
@@ -2899,9 +2950,10 @@ export class AttentionRegistry {
     if (waiting && !movesRoutineCard) {
       const [waitingId, pending] = waiting;
       if (pending.released && pending.request.threadId === publicThreadId && pending.params.tool === params.tool) {
-        if (pending.params.turnId === turnId) return this.#releasedResult(pending, takeVaultWaitNote(pending));
+        if (pending.params.turnId === turnId) return this.#releasedResult(pending, takeWaitNotes(pending));
         const call = takeoverCall();
         delete pending.released;
+        delete pending.keptAfterMessage;
         clearTimeout(pending.releasedExpiry);
         pending.client = client;
         pending.providerRequestId = request.id;
@@ -3020,7 +3072,7 @@ export class AttentionRegistry {
             this.#resolveBrowserTakeover(requestId, pending, "cancel");
           } else {
             this.#routines.markNeedsAttention(turnId);
-            this.#emit({ type: "browser-takeover-requested", request: takeover });
+            this.#showTakeoverCard(requestId, pending);
           }
         }
       } else {
@@ -3068,7 +3120,18 @@ export class AttentionRegistry {
     );
   }
 
-  #releaseBrowserTakeover(requestId: RequestId, pending: PendingBrowserTakeover): void {
+  #showTakeoverCard(requestId: RequestId, pending: PendingBrowserTakeover): void {
+    pending.shown = true;
+    this.#emit({ type: "browser-takeover-requested", request: pending.request });
+    if (pending.keptAfterMessage)
+      this.#releaseBrowserTakeover(requestId, pending, { message: TAKEOVER_RELEASED_BY_MESSAGE });
+  }
+
+  #releaseBrowserTakeover(
+    requestId: RequestId,
+    pending: PendingBrowserTakeover,
+    notes: Pick<TakeoverWaitNotes, "message"> = {},
+  ): void {
     if (this.#takeovers.get(requestId) !== pending || pending.detached || pending.released) return;
     const answerCall = pending.resolve;
     if (!this.#keepForLateAnswer(pending)) {
@@ -3076,19 +3139,33 @@ export class AttentionRegistry {
       this.#resolveBrowserTakeover(requestId, pending, "cancel");
       return;
     }
+    this.#keepReleasedCard(requestId, pending);
+    answerCall(this.#releasedResult(pending, { ...takeWaitNotes(pending), ...notes }));
+  }
+
+  #keepReleasedCard(requestId: RequestId, pending: PendingBrowserTakeover): void {
     pending.resolve = () => undefined;
     if (!waitsForNextRun(pending)) this.#expireReleasedTakeoverLater(requestId, pending);
     this.#routines.markRunningForTurn(pending.request.turnId);
     this.#emitRuntimeSnapshot();
-    answerCall(this.#releasedResult(pending, takeVaultWaitNote(pending)));
+  }
+
+  #keepStoppedLoginAfterTurn(pending: PendingBrowserTakeover): boolean {
+    if (!pending.savedLoginStopped || !pending.detached || !this.#keepForLateAnswer(pending)) return false;
+    delete pending.detached;
+    pending.resolve = () => undefined;
+    return true;
   }
 
   #keepForLateAnswer(pending: PendingBrowserTakeover): boolean {
-    const { agentId, threadId } = pending.request;
-    const target = this.#lateAnswerTarget(agentId, threadId) ?? this.#takeoverTargetUntilNextRun(pending.request);
+    const target = this.#takeoverAnswerTarget(pending.request);
     if (!target) return false;
     pending.released = target;
     return true;
+  }
+
+  #takeoverAnswerTarget(request: BrowserTakeoverRequest): LateAnswerTarget | null {
+    return this.#lateAnswerTarget(request.agentId, request.threadId) ?? this.#takeoverTargetUntilNextRun(request);
   }
 
   #takeoverTargetUntilNextRun({ agentId, threadId, turnId }: BrowserTakeoverRequest): LateAnswerTarget | null {
@@ -3097,13 +3174,8 @@ export class AttentionRegistry {
     return target && { ...target, requestTurnId: turnId };
   }
 
-  #releasedResult(pending: PendingBrowserTakeover, vaultSkipped?: string): DynamicToolResult {
-    return browserTakeoverReleasedResult(
-      pending.params.tool,
-      pending.request.tabId,
-      vaultSkipped,
-      waitsForNextRun(pending),
-    );
+  #releasedResult(pending: PendingBrowserTakeover, notes: TakeoverWaitNotes): DynamicToolResult {
+    return browserTakeoverReleasedResult(pending.params.tool, pending.request.tabId, notes, waitsForNextRun(pending));
   }
 
   #expireReleasedTakeoverLater(
@@ -3132,9 +3204,9 @@ export class AttentionRegistry {
     pending.resolve = (result) => {
       if (held) return;
       held = true;
-      this.#heldTakeoverResults.set(heldTakeoverKey(tabId, threadId), { tabId, threadId, turnId, result });
+      this.#heldTakeoverResults.set(heldTakeoverKey(tabId, threadId), { pending, tabId, threadId, turnId, result });
     };
-    answerCall(browserTakeoverWaitingResult(tool, tabId, takeVaultWaitNote(pending)));
+    answerCall(browserTakeoverWaitingResult(tool, tabId, takeWaitNotes(pending)));
   }
 
   readonly listVaultItems = Effect.fn("AttentionRegistry.listVaultItems")(function* (
@@ -4153,13 +4225,21 @@ export class AttentionRegistry {
     for (const [requestId, pending] of this.#takeovers) {
       if (pending.params.threadId !== threadId || pending.params.turnId !== turnId) continue;
       if (completed && (pending.released || (pending.subagent && !pending.detached))) continue;
+      if (completed && this.#keepStoppedLoginAfterTurn(pending)) {
+        this.#keepReleasedCard(requestId, pending);
+        continue;
+      }
       this.#resolveBrowserTakeover(requestId, pending, "cancel");
     }
-    if (!completed)
-      for (const { pending } of this.#recoveringTakeovers.values())
-        if (pending.params.threadId === threadId && pending.params.turnId === turnId) pending.stopped = true;
+    for (const { pending } of this.#recoveringTakeovers.values()) {
+      if (pending.params.threadId !== threadId || pending.params.turnId !== turnId) continue;
+      if (completed) this.#keepStoppedLoginAfterTurn(pending);
+      else pending.stopped = true;
+    }
     for (const [key, held] of this.#heldTakeoverResults) {
-      if (held.threadId === threadId && held.turnId === turnId) this.#heldTakeoverResults.delete(key);
+      if (held.threadId !== threadId || held.turnId !== turnId) continue;
+      this.#heldTakeoverResults.delete(key);
+      if (completed && this.#keepStoppedLoginAfterTurn(held.pending)) held.pending.answerLate?.();
     }
     for (const [key, held] of this.#heldOwnerAnswers) {
       if (held.threadId === threadId && held.turnId === turnId) this.#heldOwnerAnswers.delete(key);
@@ -4218,6 +4298,18 @@ export class AttentionRegistry {
     if (changed) this.#emitRuntimeSnapshot();
   }
 
+  releaseTakeoversForUserMessage(agentId: string, publicThreadId: string, turnId: string): void {
+    if (this.#routines.runsTurn(turnId) || !this.#lateAnswerTarget(agentId, publicThreadId)) return;
+    for (const [requestId, pending] of this.#takeovers) {
+      const { request } = pending;
+      if (request.agentId !== agentId || request.threadId !== publicThreadId || request.turnId !== turnId) continue;
+      if (pending.detached || pending.released) continue;
+      pending.keptAfterMessage = true;
+      if (pending.shown && !pending.submitting)
+        this.#releaseBrowserTakeover(requestId, pending, { message: TAKEOVER_RELEASED_BY_MESSAGE });
+    }
+  }
+
   closeDetachedForUserMessage(agentId: string, publicThreadId: string, privileged = true, spoken = false): void {
     this.#routineQuestionsSince.delete(closedQuestionKey(agentId, publicThreadId));
     this.closeDetachedPrompts(agentId, publicThreadId, privileged, spoken);
@@ -4226,7 +4318,7 @@ export class AttentionRegistry {
 
   cancelReleasedTakeovers(agentId: string, publicThreadId: string): void {
     for (const [requestId, pending] of this.#takeovers) {
-      if (!pending.released || pending.submitting) continue;
+      if (!pending.released || pending.keptAfterMessage || pending.submitting) continue;
       if (pending.request.agentId !== agentId || pending.request.threadId !== publicThreadId) continue;
       this.#resolveBrowserTakeover(requestId, pending, "cancel");
     }
@@ -4466,7 +4558,7 @@ export class AttentionRegistry {
         if (!this.#keepForLateAnswer(pending)) continue;
         const answerCall = pending.resolve;
         pending.resolve = () => undefined;
-        answerCall(this.#releasedResult(pending));
+        answerCall(this.#releasedResult(pending, takeWaitNotes(pending)));
       }
     if (changed) this.#emitRuntimeSnapshot();
   }
@@ -4972,6 +5064,9 @@ export class AttentionRegistry {
       pending.resolve(browserTakeoverError(text));
       return;
     }
+    if (pending.savedLoginStopped && pending.detached)
+      pending.answerLate = () =>
+        this.#answerBrowserTakeover(pending, decision, vault, signInMissing, signInUnchecked, recoveredPage);
     const page = recoveredPage ?? (pending.pageReloaded === true ? "reloaded" : undefined);
     const vaultNote = vault ?? pending.typedPasswordNote;
     if (pending.released && !pending.stopped && (decision === "complete" || pending.personCancelled)) {

@@ -1601,7 +1601,7 @@ export const messages = {
   "marketplace.plugin.mercury.prompt.receipts": "ธุรกรรมไหนในเดือนนี้ยังขาดใบเสร็จหรือยังขาดโน้ต",
   "marketplace.plugin.metaAds.tagline": "แคมเปญโฆษณา Facebook และ Instagram",
   "marketplace.plugin.metaAds.description":
-    "หาก Facebook แสดง “App inactive” บัญชีของคุณจะเชื่อมต่อผ่านแอปลงชื่อเข้าใช้นี้ไม่ได้ สอบถามผู้ดูแลเซิร์ฟเวอร์ของคุณว่าองค์กรของคุณมีแอป Meta ที่ได้รับอนุมัติหรือไม่ เมื่อมีสิทธิ์เข้าถึง เอเจนต์จะอ่านผลลัพธ์ของแคมเปญ ชุดโฆษณา และโฆษณา และร่างการแก้ไขแคมเปญในบัญชีโฆษณาที่คุณจัดการได้",
+    "เอเจนต์จะอ่านผลลัพธ์ของแคมเปญ ชุดโฆษณา และโฆษณา และร่างการแก้ไขแคมเปญในบัญชีโฆษณาที่คุณจัดการได้",
   "marketplace.plugin.metaAds.app": "รายงานและจัดการแคมเปญ ผ่านเซิร์ฟเวอร์ MCP ของ Meta โดยลงชื่อเข้าใช้ผ่านเบราว์เซอร์",
   "marketplace.plugin.metaAds.prompt.performance":
     "แคมเปญของฉันสัปดาห์ที่แล้วทำผลงานได้อย่างไร แสดงค่าใช้จ่าย ผลลัพธ์ และต้นทุนต่อผลลัพธ์",
@@ -1931,9 +1931,9 @@ export const messages = {
   "marketplace.plugin.searchatlas.prompt.lostRank": "คีย์เวิร์ดไหนของเว็บไซต์ฉันที่อันดับตกในสัปดาห์นี้",
   "marketplace.plugin.searchatlas.prompt.audit": "สรุปปัญหาสำคัญจากการตรวจสอบไซต์ล่าสุดของฉัน",
   "marketplace.plugin.searchatlas.prompt.outline": "ร่างโครงร่างโพสต์บล็อกเกี่ยวกับ SEO ท้องถิ่น",
-  "marketplace.plugin.glimpse.tagline": "Google Trends และปริมาณการค้นหา",
+  "marketplace.plugin.glimpse.tagline": "Google Trends และปริมาณการค้นหาโดยประมาณ",
   "marketplace.plugin.glimpse.description":
-    "Glimpse ช่วยให้เอเจนต์เปรียบเทียบคีย์เวิร์ด ดูรูปแบบตามฤดูกาล และประมาณปริมาณการค้นหาแยกตามประเทศได้ ลงชื่อเข้าใช้ผ่านเบราว์เซอร์ การใช้งานฟรีมีขีดจำกัดและระบบจะปิดคำขอแบบชำระเงินไว้โดยค่าเริ่มต้น",
+    "เปรียบเทียบคีย์เวิร์ด วิเคราะห์รูปแบบตามฤดูกาล และติดตามความต้องการด้วยข้อมูล Google Trends และจำนวนครั้งที่ค้นหาทั้งหมดโดยประมาณ ดูข้อมูลย้อนหลัง 5 ปีทั่วโลกหรือแยกตามประเทศ ลงชื่อเข้าใช้ผ่านเบราว์เซอร์ การใช้งานฟรีมีขีดจำกัดและระบบจะปิดคำขอแบบชำระเงินไว้โดยค่าเริ่มต้น",
   "marketplace.plugin.glimpse.app": "ดูความสนใจในการค้นหาและปริมาณการค้นหาโดยประมาณด้วย Glimpse",
   "marketplace.plugin.glimpse.prompt.coffee": "ความสนใจในการค้นหากาแฟในสหรัฐฯ สูงสุดเมื่อใด",
   "marketplace.plugin.glimpse.prompt.pickleball": "ความสนใจในการค้นหาพิกเคิลบอลทั่วโลกเปลี่ยนไปอย่างไรในช่วงห้าปีที่ผ่านมา",
@@ -2415,7 +2415,8 @@ export const messages = {
   "marketplace.skills.library.deleteTitle": "ลบออกจากคลัง",
   "marketplace.skills.library.deleteDescription": "ลบสกิลนี้ออกจากคลังสกิล เอเจนต์ที่มีสกิลนี้จะไม่มีสกิลนี้อีก",
   "marketplace.skills.library.confirmTitle": 'ลบ "{name}" ไหม',
-  "marketplace.skills.library.confirmDescription": "การดำเนินการนี้จะลบสกิลออกจากคลังสกิล และยกเลิกไม่ได้",
+  "marketplace.skills.library.confirmDescription":
+    "การดำเนินการนี้จะลบสกิลออกจากคลังสกิล หากแชทเวิร์กโฟลว์มีสกิลนี้ ก็จะเสียสกิลนี้ไปด้วย และยกเลิกไม่ได้",
   "marketplace.skills.library.confirm": "ลบสกิล",
   "marketplace.skills.library.removedFrom": { other: "นำออกจากเอเจนต์ {count} ตัว" },
   "marketplace.skills.library.unused": "ไม่อยู่ในเอเจนต์ใด",
@@ -2425,7 +2426,7 @@ export const messages = {
   "marketplace.skills.library.toDelete": "สกิลที่จะลบ",
   "marketplace.skills.library.confirmManyTitle": { other: "ลบสกิล {count} รายการไหม" },
   "marketplace.skills.library.confirmManyDescription":
-    "ไม่มีเอเจนต์ใดมีสกิลเหล่านี้ การดำเนินการนี้จะลบสกิลออกจากคลังสกิล และยกเลิกไม่ได้",
+    "การดำเนินการนี้จะลบสกิลเหล่านี้ออกจากคลังสกิล หากแชทเวิร์กโฟลว์มีสกิลใดในนี้ ก็จะเสียสกิลนั้นไปด้วย และยกเลิกไม่ได้",
   "marketplace.skills.library.confirmMany": { other: "ลบสกิล {count} รายการ" },
   "marketplace.notice.agentAdded": "เพิ่ม {name} แล้ว",
   "marketplace.notice.agentUpdated": "อัปเดต {name} แล้ว",

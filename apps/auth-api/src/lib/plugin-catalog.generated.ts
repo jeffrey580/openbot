@@ -17,7 +17,7 @@ export interface PluginCatalogIndex {
 export const PLUGIN_CATALOG_INDEX: PluginCatalogIndex = {
   schemaVersion: 1,
   catalogVersion: "v1",
-  catalogSha256: "961fd871532512231572856ffc651d2c378b267d3c3381c13fc19e32b0d50ba9",
+  catalogSha256: "5c212e396d2e85d3f423104a2ad99d83f1719ce7389c374ea305db94853821e1",
   updatedAt: "2026-11-10T00:00:00.000Z",
   plugins: [
     { slug: "aave", version: "1.0.0", featured: true },
@@ -6890,7 +6890,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     name: "Meta Ads",
     tagline: "Facebook and Instagram ad campaigns",
     description:
-      "If Facebook shows “App inactive”, your account cannot connect through this sign-in app. Ask your server administrator if your organization has an approved Meta app. With access, agents can read campaign, ad set and ad results and draft changes to campaigns in the ad accounts you manage.",
+      "Agents can read campaign, ad set and ad results and draft changes to campaigns in the ad accounts you manage.",
     category: "data-analytics",
     creatorName: "Meta",
     iconUrl:
@@ -8461,9 +8461,9 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
   glimpse: {
     slug: "glimpse",
     name: "Glimpse",
-    tagline: "Google Trends and search volume",
+    tagline: "Google Trends and estimated search volumes",
     description:
-      "Glimpse lets agents compare keywords, spot seasonal patterns, and estimate search volumes by country. Sign in through your browser. Free usage is limited, and paid calls are off by default.",
+      "Compare keywords, analyze seasonality, and track demand with Google Trends data and estimated absolute search volumes. Explore five years of historical data worldwide or by country. Sign in through your browser. Free usage is limited, and paid calls are off by default.",
     category: "research",
     creatorName: "Glimpse",
     iconUrl: "https://meetglimpse.com/favicon.svg",

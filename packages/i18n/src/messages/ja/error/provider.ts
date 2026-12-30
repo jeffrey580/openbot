@@ -367,6 +367,8 @@ export const messages = {
     "このモデルは、このチャット内のファイルまたは画像を読み取れません。OpenBot はチャット履歴を引き継いだ新しい OpenCode セッションを開始しました。ファイルを外してメッセージをもう一度送信するか、ファイルを読み取れるモデルを選択してください。このモデルをカスタムプロバイダーに追加した場合は、その設定の「入力」で「画像」をオフにしてください。",
   "error.provider.opencodeOutOfMemory":
     "モデルサーバーのメモリーがこのチャットには足りません。新しいチャットを開始するか、より小さいコンテキスト長でモデルを読み込み、OpenBot のプロバイダー設定に同じウィンドウを入力してください。",
+  "error.provider.modelServerContextFull":
+    "モデルサーバーに空きコンテキストがありません。ほかのチャットが同時に使っていた可能性があります。それらが終わるまで待ってから、もう一度お試しください。再び発生し、モデルをご自身で動かしている場合は、より大きいコンテキスト長で読み込んでください。",
   "error.provider.opencodeContextTooSmall":
     "このチャットはモデルのコンテキストウィンドウに収まりません。Ollama または LM Studio で、より大きいコンテキスト長でモデルを読み込み、OpenBot のプロバイダー設定に同じウィンドウを入力してください。または、より大きいモデルを選んでください。",
   "error.provider.customEndpointContextTooSmall":
@@ -479,6 +481,8 @@ export const messages = {
     "{provider} はいくつかのステップを実行しましたが、回答しませんでした。もう一度試す前に、エージェントに何をしたか尋ねてください。",
   "error.provider.routineNoReport":
     "{provider} はいくつかのステップを実行しましたが、レポートを送信しませんでした。ルーティンをもう一度実行する前に、この実行を開いてエージェントが何をしたか確認してください。",
+  "error.provider.workflowStepNoAnswer":
+    "{provider} は作業をしましたが、このステップの回答を書きませんでした。ステップをもう一度実行する前に、エージェントのチャットを開いて何をしたか確認してください。",
   "error.provider.acpRefusedNoReason": "{provider} は回答せずに停止しました。メッセージをもう一度送信してください。",
   "error.provider.channelNoAnswer":
     "{provider} が回答なしでターンを終了しました。チャンネルで「続行」をクリックするとタスクをもう一度実行し、「再割り当て」をクリックすると別のメンバーに渡します。",
@@ -549,6 +553,8 @@ export const messages = {
     "Grok がサービスに接続できません。インターネット接続を確認してから、メッセージをもう一度送信してください。",
   "error.provider.grokRefused":
     "Grok のモデルがこのリクエストを拒否しました。リクエストを変更するか、このエージェントに別のモデルを選んでから、もう一度お試しください。\n{detail}",
+  "error.provider.grokRequestRefused":
+    "モデルのプロバイダーがこのチャットを拒否しました。OpenBot はチャット履歴を引き継いだ新しい Grok セッションを開始しました。このエラーがもう一度表示された場合は、新しいスレッドでメッセージを送信するか、別のモデルを選んでください。\n{detail}",
   "error.provider.kiroNeedsV3Engine":
     "{provider} は古いエンジンでこのエージェントのツールを使えません。このカスタム ACP エージェントを編集し、引数の最後に「--agent-engine=v3」を追加してから、メッセージをもう一度送信してください。Kiro CLI 2.36 以降が必要です。",
   "error.provider.antigravityRemoteWindowsSignIn":
@@ -565,6 +571,8 @@ export const messages = {
     "Cursor がサインイン情報でサーバーに接続できませんでした。インターネット接続を確認してから、もう一度 Cursor にサインインしてください。",
   "error.provider.copilotAccountRefused":
     "GitHub はこのアカウントでの Copilot CLI の使用を許可していません。もう一度サインインしても解決しません。GitHub 組織の管理者に Copilot CLI のポリシーを有効にするよう依頼するか、Copilot のプランを確認してください。",
+  "error.provider.cursorCommandNoResult":
+    "このコマンドの結果が Cursor から返されませんでした。実行されていない可能性があります。",
   "error.provider.cursorNoModels":
     "Cursor からモデルの一覧が届きませんでした。「接続」を選んで、もう一度 Cursor にサインインしてください。このメッセージが消えない場合は、Cursor のプランでモデルを使えるか確認してください。",
   "error.provider.geminiNoModels":
@@ -624,6 +632,10 @@ export const messages = {
     "このメッセージの処理中に Hermes の接続が切れたため、作業が完了したかどうかわかりません。メッセージをもう一度送信する前に、エージェントが行ったことを確認してください。",
   "error.provider.hermesModelSwitchFailed":
     "Hermes はそのモデルに切り替えられませんでした。メッセージ内のモデル名とプロバイダー名を確認するか、モデル選択でこのエージェントのモデルを選んでください。",
+  "error.provider.hermesBackgroundTaskOff":
+    "Windows で Hermes のバックグラウンドタスクがオフになっているため、Hermes を起動できません。タスク スケジューラを開き、Hermes のタスクを右クリックして「有効化」を選択してください。その後、OpenBot を再起動してください。",
+  "error.provider.hermesBackgroundServiceUnavailable":
+    "Hermes がバックグラウンドサービスを起動できないため、Hermes のエージェントは現在動作できません。ほかのエージェントは引き続き動作します。Hermes を実行しているコンピューターで Hermes のインストールを確認してから、OpenBot を再起動してください。",
   "error.provider.copilotThinkingRejected":
     "GitHub Copilot はこのモデルを使用できませんでした。モデルが思考の設定を受け付けませんでした。このエージェントに別のモデルを選択してから、メッセージをもう一度送信してください。",
   "error.provider.copilotAnswerIncomplete":

@@ -373,6 +373,8 @@ export const messages = {
     "Ce modèle ne peut pas lire un fichier ou une image de cette conversation. OpenBot a démarré une nouvelle session OpenCode avec l’historique de la conversation. Envoyez à nouveau votre message sans le fichier, ou choisissez un modèle qui sait lire les fichiers. Si vous avez ajouté ce modèle à un fournisseur personnalisé, décochez « Images » dans « Accepte » dans ses réglages.",
   "error.provider.opencodeOutOfMemory":
     "Le serveur du modèle manque de mémoire pour cette conversation. Commencez une nouvelle conversation, ou chargez le modèle avec un contexte plus court, puis saisissez la même fenêtre dans les réglages de son fournisseur dans OpenBot.",
+  "error.provider.modelServerContextFull":
+    "Le serveur du modèle n’a plus de contexte libre, sans doute parce que d’autres conversations l’utilisaient en même temps. Attendez qu’elles se terminent, puis réessayez. Si cela se reproduit et que vous hébergez le modèle, chargez-le avec un contexte plus long.",
   "error.provider.opencodeContextTooSmall":
     "Cette conversation ne tient pas dans la fenêtre de contexte du modèle. Dans Ollama ou LM Studio, chargez le modèle avec un contexte plus long, puis saisissez la même fenêtre dans les réglages de son fournisseur dans OpenBot. Ou choisissez un modèle plus grand.",
   "error.provider.customEndpointContextTooSmall":
@@ -410,9 +412,9 @@ export const messages = {
   "error.provider.opencodeThinkingLimit":
     "Ce modèle a besoin d’une limite de sortie supérieure à {tokens} jetons pour réfléchir. Choisissez un effort plus faible ou un autre modèle, ou définissez une limite de sortie plus grande pour ce modèle dans votre configuration OpenCode. Puis réessayez.",
   "error.provider.opencodeOutputLimitEndpoint":
-    "La réponse du modèle a dépassé sa limite de sortie trois fois, le tour s'est donc arrêté. Dans Réglages, ouvrez Fournisseur personnalisé, cliquez sur Modifier pour ce point de terminaison et définissez une Sortie max. plus grande pour ce modèle. Ou choisissez un effort plus faible ou un autre modèle.",
+    "La réponse du modèle a dépassé sa limite de sortie trois fois, le tour s'est donc arrêté. Dans Réglages, ouvrez Fournisseur personnalisé, cliquez sur Modifier pour ce point de terminaison et définissez une Sortie max. supérieure pour ce modèle. Ou choisissez un effort plus faible ou un autre modèle.",
   "error.provider.opencodeOutputLimitEndpointNoLowerEffort":
-    "La réponse du modèle a dépassé sa limite de sortie trois fois, le tour s'est donc arrêté. Dans Réglages, ouvrez Fournisseur personnalisé, cliquez sur Modifier pour ce point de terminaison et définissez une Sortie max. plus grande pour ce modèle. Ou choisissez un autre modèle.",
+    "La réponse du modèle a dépassé sa limite de sortie trois fois, le tour s'est donc arrêté. Dans Réglages, ouvrez Fournisseur personnalisé, cliquez sur Modifier pour ce point de terminaison et définissez une Sortie max. supérieure pour ce modèle. Ou choisissez un autre modèle.",
   "error.provider.opencodeOutputLimitNoLowerEffort":
     "La réponse du modèle a dépassé sa limite de sortie trois fois, le tour s'est donc arrêté. Choisissez un autre modèle, puis renvoyez votre message.",
   "error.provider.opencodeContextFull":
@@ -487,6 +489,8 @@ export const messages = {
     "{provider} a effectué quelques étapes, mais n'a pas répondu. Demandez à l'agent ce qu'il a fait avant de réessayer.",
   "error.provider.routineNoReport":
     "{provider} a effectué quelques étapes, mais n'a envoyé aucun rapport. Ouvrez l'exécution pour voir ce que l'agent a fait avant de relancer la routine.",
+  "error.provider.workflowStepNoAnswer":
+    "{provider} a travaillé, mais n'a écrit aucune réponse pour cette étape. Ouvrez le chat de l'agent pour voir ce qu'il a fait avant de relancer l'étape.",
   "error.provider.acpRefusedNoReason": "{provider} s’est arrêté sans réponse. Renvoyez le message.",
   "error.provider.channelNoAnswer":
     "{provider} a terminé le tour sans réponse. Dans le canal, cliquez sur Continuer pour relancer la tâche, ou sur Réattribuer pour la confier à un autre membre.",
@@ -557,6 +561,8 @@ export const messages = {
     "Grok ne parvient pas à se connecter à son service. Vérifiez votre connexion internet, puis renvoyez le message.",
   "error.provider.grokRefused":
     "Le modèle Grok a refusé cette demande. Modifiez la demande ou choisissez un autre modèle pour cet agent, puis réessayez.\n{detail}",
+  "error.provider.grokRequestRefused":
+    "Le fournisseur du modèle a refusé cette conversation. OpenBot a démarré une nouvelle session Grok avec l’historique de la conversation. Si cette erreur revient, envoyez votre message dans un nouveau fil ou choisissez un autre modèle.\n{detail}",
   "error.provider.kiroNeedsV3Engine":
     "{provider} ne peut pas utiliser les outils de cet agent avec son ancien moteur. Modifiez cet agent ACP personnalisé, ajoutez « --agent-engine=v3 » à la fin des Arguments, puis renvoyez le message. Kiro CLI 2.36 ou une version ultérieure est nécessaire.",
   "error.provider.antigravityRemoteWindowsSignIn":
@@ -572,6 +578,8 @@ export const messages = {
     "Cursor n’a pas pu se connecter à son serveur avec votre connexion. Vérifiez votre connexion Internet, puis reconnectez-vous à Cursor.",
   "error.provider.copilotAccountRefused":
     "GitHub n’autorise pas ce compte à utiliser la CLI Copilot. Vous reconnecter ne résout rien. Demandez à l’administrateur de votre organisation GitHub d’activer la stratégie CLI Copilot, ou vérifiez votre forfait Copilot.",
+  "error.provider.cursorCommandNoResult":
+    "Cursor n’a renvoyé aucun résultat pour cette commande. Elle n’a peut-être pas été exécutée.",
   "error.provider.cursorNoModels":
     "Cursor n’a pas envoyé sa liste de modèles. Choisissez « Connecter » pour vous reconnecter à Cursor. Si ce message reste, vérifiez que votre forfait Cursor inclut des modèles.",
   "error.provider.geminiNoModels":
@@ -631,6 +639,10 @@ export const messages = {
     "Hermes a perdu sa connexion pendant ce message, il ne sait donc pas si le travail est terminé. Vérifiez ce que l’agent a fait avant de renvoyer le message.",
   "error.provider.hermesModelSwitchFailed":
     "Hermes n'a pas pu passer à ce modèle. Vérifiez les noms du modèle et du fournisseur dans votre message, ou choisissez un modèle pour cet agent dans le sélecteur de modèle.",
+  "error.provider.hermesBackgroundTaskOff":
+    "Hermes ne peut pas démarrer, car sa tâche en arrière-plan est désactivée dans Windows. Ouvrez le Planificateur de tâches, faites un clic droit sur la tâche Hermes et sélectionnez Activer. Redémarrez ensuite OpenBot.",
+  "error.provider.hermesBackgroundServiceUnavailable":
+    "Hermes ne peut pas démarrer son service en arrière-plan, donc les agents Hermes ne peuvent pas travailler pour le moment. Vos autres agents fonctionnent toujours. Vérifiez l’installation de Hermes sur l’ordinateur qui l’exécute, puis redémarrez OpenBot.",
   "error.provider.copilotThinkingRejected":
     "GitHub Copilot n’a pas pu utiliser ce modèle : le modèle n’a pas accepté son réglage de réflexion. Sélectionnez un autre modèle pour cet agent, puis renvoyez votre message.",
   "error.provider.copilotAnswerIncomplete":

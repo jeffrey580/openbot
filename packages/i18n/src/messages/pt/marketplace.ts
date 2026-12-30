@@ -1839,7 +1839,7 @@ export const messages = {
   "marketplace.plugin.mercury.prompt.receipts": "Quais transações deste mês estão sem comprovante ou sem nota?",
   "marketplace.plugin.metaAds.tagline": "Campanhas de anúncios no Facebook e no Instagram",
   "marketplace.plugin.metaAds.description":
-    "Se o Facebook mostrar “App inactive”, a sua conta não pode se conectar através deste app de login. Pergunte ao administrador do seu servidor se a sua organização tem um app Meta aprovado. Com acesso, os agentes podem ler os resultados de campanhas, conjuntos de anúncios e anúncios e rascunhar mudanças nas campanhas das contas de anúncios que você gerencia.",
+    "Os agentes podem ler os resultados de campanhas, conjuntos de anúncios e anúncios e rascunhar mudanças nas campanhas das contas de anúncios que você gerencia.",
   "marketplace.plugin.metaAds.app":
     "Relatórios e gestão de campanhas, através do servidor MCP da Meta com login pelo navegador.",
   "marketplace.plugin.metaAds.prompt.performance":
@@ -2227,9 +2227,9 @@ export const messages = {
   "marketplace.plugin.searchatlas.prompt.lostRank": "Quais palavras-chave do meu site perderam posição esta semana?",
   "marketplace.plugin.searchatlas.prompt.audit": "Resuma os principais problemas da minha última auditoria de site.",
   "marketplace.plugin.searchatlas.prompt.outline": "Rascunhe um esboço para um post de blog sobre SEO local.",
-  "marketplace.plugin.glimpse.tagline": "Google Trends e volume de pesquisa",
+  "marketplace.plugin.glimpse.tagline": "Google Trends e volumes de pesquisa estimados",
   "marketplace.plugin.glimpse.description":
-    "Com o Glimpse, os agentes podem comparar palavras-chave, identificar padrões sazonais e estimar volumes de pesquisa por país. Entre pelo navegador. O uso gratuito é limitado e as consultas pagas ficam desativadas por padrão.",
+    "Compare palavras-chave, analise a sazonalidade e acompanhe a demanda com dados do Google Trends e estimativas do número total de pesquisas. Explore cinco anos de dados históricos do mundo todo ou por país. Faça login pelo navegador. O uso gratuito é limitado e as consultas pagas ficam desativadas por padrão.",
   "marketplace.plugin.glimpse.app": "Explore o interesse de pesquisa e os volumes estimados com o Glimpse.",
   "marketplace.plugin.glimpse.prompt.coffee": "Quando o interesse por café nas pesquisas atinge o pico nos EUA?",
   "marketplace.plugin.glimpse.prompt.pickleball":
@@ -2811,7 +2811,7 @@ export const messages = {
     "Exclui esta habilidade da biblioteca de habilidades. Os agentes que a têm também a perdem.",
   "marketplace.skills.library.confirmTitle": 'Excluir "{name}"?',
   "marketplace.skills.library.confirmDescription":
-    "Isto exclui a habilidade da biblioteca de habilidades. Não é possível desfazer.",
+    "Isto exclui a habilidade da biblioteca de habilidades. Se o chat do fluxo de trabalho a tiver, também a perde. Não é possível desfazer.",
   "marketplace.skills.library.confirm": "Excluir habilidade",
   "marketplace.skills.library.removedFrom": { one: "Removida de {count} agente", other: "Removida de {count} agentes" },
   "marketplace.skills.library.unused": "Em nenhum agente",
@@ -2824,7 +2824,7 @@ export const messages = {
     other: "Excluir {count} habilidades?",
   },
   "marketplace.skills.library.confirmManyDescription":
-    "Nenhum agente tem estas habilidades. Isto as exclui da biblioteca de habilidades. Não é possível desfazer.",
+    "Isto exclui estas habilidades da biblioteca de habilidades. Se o chat do fluxo de trabalho tiver alguma delas, também a perde. Não é possível desfazer.",
   "marketplace.skills.library.confirmMany": { one: "Excluir {count} habilidade", other: "Excluir {count} habilidades" },
   "marketplace.notice.agentAdded": "{name} foi adicionado.",
   "marketplace.notice.agentUpdated": "{name} foi atualizado.",

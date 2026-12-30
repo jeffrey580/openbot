@@ -16,7 +16,9 @@
 @import "@openbot/ui/features/settings/settings-modal.css";
 @import "../features/computer-use/computer-use.css";
 @import "../features/screen-ask/screen-ask.css";
+@import "../features/screen-ask/screen-assistant.css";
 @import "../features/speech/selection-speech.css";
+@import "../features/wisper/wisper.css";
 @import "@openbot/ui/features/settings/keyboard-shortcuts.css";
 @import "@openbot/ui/styles/reference-chip.css";
 @import "@openbot/ui/skill-preview.css";

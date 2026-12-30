@@ -361,6 +361,8 @@ export const messages = {
     "Este modelo não consegue ler um arquivo ou uma imagem neste chat. O OpenBot iniciou uma nova sessão do OpenCode com o histórico do chat. Envie sua mensagem de novo sem o arquivo ou escolha um modelo que leia arquivos. Se você adicionou este modelo a um provedor personalizado, desmarque “Imagens” em “Aceita” nas configurações dele.",
   "error.provider.opencodeOutOfMemory":
     "O servidor do modelo ficou sem memória para esta conversa. Comece uma nova conversa, ou carregue o modelo com um contexto menor e informe a mesma janela nas configurações do provedor no OpenBot.",
+  "error.provider.modelServerContextFull":
+    "O servidor do modelo ficou sem contexto livre, provavelmente porque outras conversas o usavam ao mesmo tempo. Espere elas terminarem e tente novamente. Se isso acontecer de novo e você mesmo executa o modelo, carregue-o com um contexto maior.",
   "error.provider.opencodeContextTooSmall":
     "Esta conversa não cabe na janela de contexto do modelo. No Ollama ou no LM Studio, carregue o modelo com um contexto maior e informe a mesma janela nas configurações do provedor no OpenBot. Ou escolha um modelo maior.",
   "error.provider.customEndpointContextTooSmall":
@@ -475,6 +477,8 @@ export const messages = {
     "{provider} executou alguns passos, mas não respondeu. Pergunte ao agente o que ele fez antes de tentar de novo.",
   "error.provider.routineNoReport":
     "{provider} executou alguns passos, mas não enviou nenhum relatório. Abra a execução para ver o que o agente fez antes de executar a rotina de novo.",
+  "error.provider.workflowStepNoAnswer":
+    "{provider} fez parte do trabalho, mas não escreveu nenhuma resposta para esta etapa. Abra o chat do agente para ver o que ele fez antes de executar a etapa novamente.",
   "error.provider.acpRefusedNoReason": "{provider} parou sem resposta. Envie a mensagem novamente.",
   "error.provider.channelNoAnswer":
     "{provider} encerrou o turno sem resposta. No canal, clique em Continuar para executar a tarefa novamente, ou em Reatribuir para passá-la a outro membro.",
@@ -544,6 +548,8 @@ export const messages = {
     "O Grok não consegue se conectar ao serviço dele. Verifique sua conexão com a internet e envie a mensagem novamente.",
   "error.provider.grokRefused":
     "O modelo do Grok recusou esta solicitação. Altere a solicitação ou escolha outro modelo para este agente e tente novamente.\n{detail}",
+  "error.provider.grokRequestRefused":
+    "O provedor do modelo recusou este chat. O OpenBot iniciou uma nova sessão do Grok com o histórico do chat. Se este erro aparecer de novo, envie sua mensagem em um novo tópico ou escolha outro modelo.\n{detail}",
   "error.provider.kiroNeedsV3Engine":
     '{provider} não consegue usar as ferramentas deste agente no mecanismo antigo. Edite este agente ACP personalizado, adicione "--agent-engine=v3" ao final de Argumentos e envie a mensagem novamente. Você precisa do Kiro CLI 2.36 ou posterior.',
   "error.provider.antigravityRemoteWindowsSignIn":
@@ -559,6 +565,8 @@ export const messages = {
     "O Cursor não conseguiu se conectar ao servidor com o seu login. Verifique sua conexão com a internet e entre no Cursor novamente.",
   "error.provider.copilotAccountRefused":
     "O GitHub não permite que esta conta use a CLI do Copilot. Entrar novamente não resolve. Peça ao administrador da sua organização no GitHub para ativar a política da CLI do Copilot ou verifique seu plano do Copilot.",
+  "error.provider.cursorCommandNoResult":
+    "O Cursor não retornou nenhum resultado para este comando. Talvez ele não tenha sido executado.",
   "error.provider.cursorNoModels":
     'O Cursor não enviou a lista de modelos. Escolha "Conectar" para entrar no Cursor de novo. Se esta mensagem continuar, confira se o seu plano do Cursor inclui modelos.',
   "error.provider.geminiNoModels":
@@ -614,6 +622,10 @@ export const messages = {
     "O Hermes perdeu a conexão durante esta mensagem, então não sabe se o trabalho terminou. Confira o que o agente fez antes de enviar a mensagem de novo.",
   "error.provider.hermesModelSwitchFailed":
     "O Hermes não conseguiu mudar para esse modelo. Verifique os nomes do modelo e do provedor na sua mensagem ou escolha um modelo para este agente no seletor de modelos.",
+  "error.provider.hermesBackgroundTaskOff":
+    "O Hermes não consegue iniciar porque a tarefa em segundo plano dele está desativada no Windows. Abra o Agendador de Tarefas, clique com o botão direito na tarefa do Hermes e selecione Habilitar. Depois, reinicie o OpenBot.",
+  "error.provider.hermesBackgroundServiceUnavailable":
+    "O Hermes não consegue iniciar o serviço em segundo plano, então os agentes do Hermes não podem trabalhar agora. Seus outros agentes continuam funcionando. Verifique a instalação do Hermes no computador que o executa e depois reinicie o OpenBot.",
   "error.provider.copilotThinkingRejected":
     "O GitHub Copilot não conseguiu usar este modelo: o modelo não aceitou a configuração de raciocínio. Selecione outro modelo para este agente e envie a mensagem de novo.",
   "error.provider.copilotAnswerIncomplete":

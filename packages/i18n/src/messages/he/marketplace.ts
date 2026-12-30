@@ -1604,7 +1604,7 @@ export const messages = {
   "marketplace.plugin.mercury.prompt.receipts": "אילו עסקאות החודש חסרות קבלה או הערה?",
   "marketplace.plugin.metaAds.tagline": "קמפייני פרסום ב-Facebook וב-Instagram",
   "marketplace.plugin.metaAds.description":
-    "אם Facebook מציג ״App inactive״, החשבון שלך לא יכול להתחבר דרך אפליקציית ההתחברות הזו. יש לשאול את מנהל השרת אם לארגון שלך יש אפליקציית Meta מאושרת. עם גישה, הסוכנים יכולים לקרוא תוצאות של קמפיינים, סטי מודעות ומודעות, ולנסח שינויים בקמפיינים בחשבונות הפרסום שבניהולך.",
+    "הסוכנים יכולים לקרוא תוצאות של קמפיינים, סטי מודעות ומודעות, ולנסח שינויים בקמפיינים בחשבונות הפרסום שבניהולך.",
   "marketplace.plugin.metaAds.app": "דוחות קמפיינים וניהול קמפיינים, דרך שרת MCP של Meta עם התחברות בדפדפן.",
   "marketplace.plugin.metaAds.prompt.performance":
     "איך הקמפיינים שלי הצליחו בשבוע שעבר? הצג הוצאה, תוצאות ועלות לתוצאה.",
@@ -1924,9 +1924,9 @@ export const messages = {
   "marketplace.plugin.searchatlas.prompt.lostRank": "אילו מילות מפתח של האתר שלי ירדו בדירוג השבוע?",
   "marketplace.plugin.searchatlas.prompt.audit": "סכם את הבעיות העיקריות מבדיקת האתר האחרונה שלי.",
   "marketplace.plugin.searchatlas.prompt.outline": "נסח מתווה לפוסט בבלוג על SEO מקומי.",
-  "marketplace.plugin.glimpse.tagline": "Google Trends ונפח חיפוש",
+  "marketplace.plugin.glimpse.tagline": "Google Trends ואומדני נפח חיפוש",
   "marketplace.plugin.glimpse.description":
-    "Glimpse מאפשר לסוכנים להשוות מילות מפתח, לזהות דפוסים עונתיים ולהעריך את נפח החיפוש לפי מדינה. הכניסה לחשבון מתבצעת דרך הדפדפן. השימוש בחינם מוגבל ובקשות בתשלום מושבתות כברירת מחדל.",
+    "השוו מילות מפתח, נתחו דפוסים עונתיים ועקבו אחר הביקוש בעזרת נתוני Google Trends ואומדנים של מספר החיפושים הכולל. עיינו בנתונים היסטוריים של חמש שנים מכל העולם או לפי מדינה. התחברו דרך הדפדפן. השימוש החינמי מוגבל ובקשות בתשלום מושבתות כברירת מחדל.",
   "marketplace.plugin.glimpse.app": "גלו את מידת העניין בחיפושים ואת נפח החיפוש המשוער בעזרת Glimpse.",
   "marketplace.plugin.glimpse.prompt.coffee": "מתי העניין בחיפוש קפה בארה״ב מגיע לשיאו?",
   "marketplace.plugin.glimpse.prompt.pickleball": "איך השתנה העניין בחיפוש פיקלבול ברחבי העולם בחמש השנים האחרונות?",
@@ -2413,7 +2413,8 @@ export const messages = {
   "marketplace.skills.library.deleteDescription":
     "מוחק את המיומנות הזו מספריית המיומנויות. סוכנים שיש להם אותה יאבדו אותה גם כן.",
   "marketplace.skills.library.confirmTitle": "למחוק את ״{name}״?",
-  "marketplace.skills.library.confirmDescription": "פעולה זו מוחקת את המיומנות מספריית המיומנויות. אי אפשר לבטל אותה.",
+  "marketplace.skills.library.confirmDescription":
+    "פעולה זו מוחקת את המיומנות מספריית המיומנויות. אם היא קיימת בצ'אט תהליך העבודה, גם הוא יאבד אותה. אי אפשר לבטל אותה.",
   "marketplace.skills.library.confirm": "מחיקת מיומנות",
   "marketplace.skills.library.removedFrom": {
     one: "תוסר מסוכן {count}",
@@ -2431,7 +2432,7 @@ export const messages = {
     other: "למחוק {count} מיומנויות?",
   },
   "marketplace.skills.library.confirmManyDescription":
-    "לאף סוכן אין את המיומנויות האלה. פעולה זו מוחקת אותן מספריית המיומנויות. אי אפשר לבטל אותה.",
+    "פעולה זו מוחקת את המיומנויות האלה מספריית המיומנויות. אם לצ'אט תהליך העבודה יש אחת מהן, גם הוא יאבד אותה. אי אפשר לבטל את הפעולה.",
   "marketplace.skills.library.confirmMany": {
     one: "מחיקת מיומנות {count}",
     two: "מחיקת {count} מיומנויות",

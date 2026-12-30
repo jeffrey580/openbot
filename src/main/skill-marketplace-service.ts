@@ -27,6 +27,7 @@ import {
   isGithubSkillId,
   isOtherGithubCommit,
   isSkillEnabled,
+  isWorkflowBuilderAgentId,
   marketplaceQueryParams,
   parseGithubSkillId,
   SKILL_DESCRIPTION_MAX_LENGTH,
@@ -47,7 +48,7 @@ import { fsPromisesWithoutAsarArchives } from "../backend/fs-without-asar-archiv
 import type { CentralAuthManager } from "./central-auth-manager";
 import type { GithubSkillSourceReader } from "./github-skill-source";
 import { isLocalSkillId, type LocalSkillFailure, type LocalSkillLibrary } from "./local-skill-library";
-import { listManagedSkillsForChat, MANAGED_SKILL_SLUGS } from "./managed-skill-service";
+import { awaitPendingManagedSkillSyncs, listManagedSkillsForChat, MANAGED_SKILL_SLUGS } from "./managed-skill-service";
 import type { NewAgentSkillsStore } from "./new-agent-skills-store";
 import {
   listFolderSkills,
@@ -279,6 +280,7 @@ export class SkillMarketplaceService {
       }
       for (const [key, damaged] of Object.entries(lock.damaged))
         installed.push(damagedInstalledSkill(key, damaged, yield* damagedState(agent.workspacePath, damaged)));
+      yield* awaitPendingManagedSkillSyncs;
       const providerHomeSkills = yield* providerHomeSkillNames(this.providerSkillHome(agent));
       installed.push(
         ...(yield* listFolderSkills(agent, lockedSlugs(lock), this.#skillFolders(agent), providerHomeSkills)),
@@ -853,7 +855,7 @@ export class SkillMarketplaceService {
           id: skill.id,
           name: skill.name,
           description: skill.description,
-          agentIds: holders.get(skill.id) ?? [],
+          agentIds: (holders.get(skill.id) ?? []).filter((agentId) => !isWorkflowBuilderAgentId(agentId)),
           ...(iconUrl ? { iconUrl } : {}),
         };
       });

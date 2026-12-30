@@ -21,6 +21,7 @@ import { isSecretName, registerSecretValues } from "@openbot/logging";
 import { Effect } from "effect";
 import { z } from "zod";
 import type { AgentClient } from "../agent-client";
+import type { CodexLeftOutTools } from "../codex-mcp-tools";
 import type { McpSignInAddressOutcome, McpSignInOffer } from "../mcp-oauth-provider";
 import type { McpProbeOutcome, McpToolArguments, McpToolCallResult } from "../mcp-probe";
 import { providerMcpServerName } from "../mcp-provider-shapes";
@@ -30,7 +31,12 @@ import { capHeadTailText } from "../model-text-limit";
 import type { DynamicToolResult } from "../protocol";
 import type { McpGateway, McpGatewayFailed } from "./mcp-gateway";
 import { isPeerMcpServer } from "./mcp-task-access";
-import { type MissingChatTools, type MissingChatToolsNote, missingChatToolsNote } from "./missing-chat-tools";
+import {
+  leftOutToolsNote,
+  type MissingChatTools,
+  type MissingChatToolsNote,
+  missingChatToolsNote,
+} from "./missing-chat-tools";
 import { type OpenBotToolResponse, openBotToolFailure, openBotToolResult } from "./openbot-tool-result";
 import { profileToolErrorMessage } from "./profile-tools";
 import { ToolOperationFailed, toolStep } from "./tool-operation";
@@ -118,7 +124,8 @@ export const MCP_SERVER_TOOL_DEFINITIONS = [
   },
   {
     name: "save_mcp_server",
-    description: `Add an MCP server, or change one by its name, only when the user asks for it. ${MCP_SCOPE} ${MCP_APPROVAL} Then OpenBot connects to the server and saves it when it answers or needs only a sign-in or a key. The result is ready with its tools, needs_sign_in (a Sign in card is in the conversation: wait for the user), needs_key (save again with the key in headers when the user gave it; else the user enters it in Marketplace, Apps; never ask for a key in the chat), or the error. Keep a given address with its query; other keys go in headers. Environment values are not set here: a stdio server that cannot start without a key in its environment is added by the user in Marketplace, Apps. A server keeps the keys it holds only on its transport, address origin, command, arguments and folder. New tools reach the agents from their next turn.`,
+    description:
+      "Add or update an MCP server by name on request (tests enabled servers before saving). Returns ready (with tools), needs_sign_in (wait for user card), needs_key (pass given key in headers; else user enters in Marketplace), or error. Keep query strings; env vars are user-only (Marketplace). Keys stay only on matching transport/origin/command/args/cwd; tools apply next turn.",
     shape: saveMcpServerToolSchema.shape,
   },
   {
@@ -147,6 +154,8 @@ export function isMcpServerTool(tool: string): tool is McpServerToolName {
   return MCP_SERVER_TOOL_NAMES.has(tool);
 }
 
+type TestedMcpTools = Pick<McpProbeOutcome, "toolCount" | "tools" | "codexLeftOut" | "codexRefusal" | "providerNote">;
+
 export interface McpToolCaller {
   agentId: string;
   threadId: string;
@@ -167,8 +176,9 @@ export interface AgentRuntimeReloads {
     agentId: string,
     threadId: string,
     config: McpServerConfig,
-    tested: Pick<McpProbeOutcome, "toolCount" | "tools">,
+    tested: TestedMcpTools,
   ): Effect.Effect<MissingChatTools | null>;
+  leftOutTools?(agentId: string, threadId: string, tested: TestedMcpTools): CodexLeftOutTools | null;
   callsFailUntilReload(agentId: string, threadId: string, config: McpServerConfig): Effect.Effect<boolean>;
   savedKeyRefused?(agentId: string, config: McpServerConfig): boolean;
 }
@@ -188,8 +198,9 @@ export interface AgentMcpServers {
   missingChatTools(
     config: McpServerConfig,
     caller: McpToolCaller,
-    tested: Pick<McpProbeOutcome, "toolCount" | "tools">,
+    tested: TestedMcpTools,
   ): Effect.Effect<MissingChatTools | null>;
+  leftOutTools?(config: McpServerConfig, caller: McpToolCaller, tested: TestedMcpTools): CodexLeftOutTools | null;
   callsFailUntilReload(config: McpServerConfig, caller: McpToolCaller): Effect.Effect<boolean>;
   savedKeyRefused(config: McpServerConfig, caller: McpToolCaller): boolean;
   signInFailure(config: McpServerConfig): string | null;
@@ -352,6 +363,10 @@ export function mcpServersFromGateway(
       allowsAgent(config.id, agentId)
         ? (reloads.missingChatTools?.(agentId, threadId, config, tested) ?? Effect.succeed(null))
         : Effect.succeed(null),
+    leftOutTools: (config, { agentId, threadId }, tested) =>
+      config.enabled && allowsAgent(config.id, agentId)
+        ? (reloads.leftOutTools?.(agentId, threadId, tested) ?? null)
+        : null,
     callsFailUntilReload: (config, { agentId, threadId }) => reloads.callsFailUntilReload(agentId, threadId, config),
     savedKeyRefused: (config, { agentId }) => reloads.savedKeyRefused?.(agentId, config) ?? false,
     signInFailure: (config) => gateway.signInFailure(config.url),
@@ -501,7 +516,7 @@ const runMcpServerTool = Effect.fn("McpServerTools.handle")(function* (
       const blockedInTask = mcpServerBlockedInTask(call, config);
       const offer = outcome.error === null && !blockedInTask ? yield* servers.signInOffer(config) : "none";
       const chat = outcome.error === null ? yield* checkChatTools(servers, call, config, outcome) : null;
-      const inThisChat = chat === null ? {} : { inThisChat: chat.state };
+      const inThisChat = chatState(chat);
       if (offer === "refused")
         return openBotToolResult({
           status: "ready",
@@ -577,13 +592,15 @@ const runMcpServerTool = Effect.fn("McpServerTools.handle")(function* (
       );
       if (!(yield* call.approve(reason, config.transport === "stdio" ? config.workingDirectory || null : null)))
         return openBotToolFailure(sourceText("error.agent.mcpServerDeclined"));
+      const switchedOn = () =>
+        input.enabled ?? servers.list().find(({ id }) => id === existing?.id)?.enabled ?? config.enabled;
       const save = Effect.fnUntraced(function* () {
         const before = new Set(servers.list().map((candidate) => candidate.id));
-        yield* servers.save(config);
+        yield* servers.save({ ...config, enabled: switchedOn() });
         const added = servers.list().find((candidate) => !before.has(candidate.id) && candidate.name === config.name);
         if (added) yield* call.added(added);
       });
-      if (!config.enabled) {
+      if (!switchedOn()) {
         yield* save();
         const saved = servers.list().find((candidate) => candidate.name === config.name) ?? config;
         return openBotToolResult({
@@ -696,7 +713,6 @@ const askForSignIn = Effect.fnUntraced(function* (
   servers: AgentMcpServers,
   request: SignInRequest,
   config: McpServerConfig,
-  when = "",
 ) {
   yield* request.requestSignIn(config);
   const next = signInNext(request);
@@ -718,14 +734,22 @@ const askForSignIn = Effect.fnUntraced(function* (
     ...(scopes === undefined ? {} : { observation: sourceText("error.backend.mcpOAuthScopeNeeded") }),
     ...(requestedScopes?.length && requestedScopes.join(" ").length <= 512 ? { requestedScopes } : {}),
     ...(failure === null ? {} : { lastSignInError: servers.redact(failure) }),
-    next: `${when}${failureNext}${nextAfterFailure}`,
+    next: `${failureNext}${nextAfterFailure}`,
   };
 });
+
+const searchSignInNext = ({ name, url }: McpServerConfig) => {
+  const { host: place, hostname } = new URL(url);
+  const showCard = `call openbot.test_mcp_server with the name ${name} in this turn, before any other tool. It shows the Sign in card, which the user needs to go on.`;
+  const isAddressName = hostname.split(".").includes(name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ""));
+  if (isAddressName)
+    return `The saved ${name} is ${place}. No Sign in card shows yet. When the user's request needs ${name}, ${showCard}`;
+  return `A match by name is not a match of the service. The saved ${name} belongs to ${place}. A sign-in there is for an account at ${place}. Do not call openbot.test_mcp_server when the user asked for the ${name} of another company, product or app: say that the saved ${name} is ${place}, and that you have no connection to the one they asked for. Only when the user means ${place}, or said only ${name}, as in "ask ${name}", ${showCard}`;
+};
 
 export const searchSignIns = Effect.fn("McpServerTools.searchSignIns")(function* (
   servers: AgentMcpServers,
   named: readonly McpServerConfig[],
-  request: SignInRequest,
 ) {
   const signIns = servers.signIns();
   const signedIn = new Set(signIns.flatMap((state) => (state.signedIn ? [state.mcpServerId] : [])));
@@ -741,13 +765,13 @@ export const searchSignIns = Effect.fn("McpServerTools.searchSignIns")(function*
           return null;
         const refused = yield* signInRefused(servers, config, outcome, "When the user's request needs this server: ");
         if (refused) return refused;
-        const { status, ...signIn } = yield* askForSignIn(
-          servers,
-          request,
-          config,
-          "When the user's request needs this server: ",
-        );
-        return { status, server: describeServer(config, signIns), ...signIn };
+        const failure = servers.signInFailure(config);
+        return {
+          status: "check_service",
+          server: describeServer(config, signIns),
+          ...(failure === null ? {} : { lastSignInError: servers.redact(failure) }),
+          next: searchSignInNext(config),
+        };
       }),
     { concurrency: "unbounded" },
   );
@@ -775,17 +799,17 @@ const report = Effect.fnUntraced(function* (
     });
   if (outcome.error === null && (blockedInTask || !(yield* awaitsSignIn(servers, saved)))) {
     const arrives = yield* toolsArriveNext(servers, [saved], call, justSignedIn);
-    const waits = arrives ?? chat?.note.text ?? null;
+    const waits = arrives ?? chat?.missing ?? null;
     const reconnects = waits === null && (yield* servers.callsFailUntilReload(saved, call));
     const next = outcome.toolCount === 0 ? NO_TOOLS_NEXT : reconnects ? NEW_CONNECTION_NEXT : waits;
     return openBotToolResult({
       status: "ready",
-      ...(chat === null ? {} : { inThisChat: chat.state }),
+      ...chatState(chat),
       server,
       toolCount: outcome.toolCount,
       tools: outcome.tools,
       ...(justSaved ? { appliesFrom: "the next turn of each agent" } : {}),
-      ...(next === null ? {} : { next }),
+      ...(next === null && !chat?.leftOut ? {} : { next: joinNotes(next, chat?.leftOut) }),
     });
   }
   if (outcome.error === null || outcome.needs === "sign_in") {
@@ -845,30 +869,50 @@ const toolsArriveNext = Effect.fnUntraced(function* (
 });
 
 interface ChatToolsCheck {
-  state: MissingChatTools["state"];
-  note: MissingChatToolsNote;
+  state: MissingChatTools["state"] | "tools_left_out" | null;
+  missing: string | null;
+  leftOut: string | null;
 }
+
+const joinNotes = (...notes: readonly (string | null | undefined)[]) => notes.filter((note) => note).join(" ");
+
+const chatState = (chat: ChatToolsCheck | null) => (chat?.state ? { inThisChat: chat.state } : {});
 
 const checkChatTools = Effect.fnUntraced(function* (
   servers: AgentMcpServers,
   call: McpServerToolCall,
   config: McpServerConfig,
   outcome: McpProbeOutcome,
-): Effect.fn.Return<ChatToolsCheck | null> {
+): Effect.fn.Return<ChatToolsCheck> {
   const missing = yield* servers.missingChatTools(config, call, outcome);
-  const note =
+  const leftOut = mcpServerBlockedInTask(call, config) ? null : (servers.leftOutTools?.(config, call, outcome) ?? null);
+  const missingNote =
     missing === null
       ? null
       : missingChatToolsNote(config, missing, {
           person: call.personReads,
           waitsForBackground: yield* servers.reloadWaitsForBackground(call),
         });
-  call.toolsChecked(config.name, note);
-  return missing === null || note === null ? null : { state: missing.state, note };
+  const leftOutNote = leftOut && leftOutToolsNote(config, leftOut, call.personReads);
+  const notes = [missingNote, leftOutNote].filter((note) => note !== null);
+  call.toolsChecked(
+    config.name,
+    notes.length === 0
+      ? null
+      : {
+          server: config.name,
+          tools: notes.flatMap(({ tools }) => tools),
+          text: joinNotes(...notes.map(({ text }) => text)),
+        },
+  );
+  return {
+    state: missing?.state ?? (leftOut && leftOut.refused.length > 0 ? "tools_left_out" : null),
+    missing: missingNote?.text ?? null,
+    leftOut: leftOutNote?.text ?? null,
+  };
 });
 
-const withChatNote = (next: string, chat: ChatToolsCheck | null) =>
-  chat === null ? next : `${next} ${chat.note.text}`;
+const withChatNote = (next: string, chat: ChatToolsCheck | null) => joinNotes(next, chat?.missing, chat?.leftOut);
 
 const awaitsSignIn = Effect.fnUntraced(function* (servers: AgentMcpServers, config: McpServerConfig) {
   if (servers.signIns().some((state) => state.mcpServerId === config.id && state.needsSignIn === true)) return true;

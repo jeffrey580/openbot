@@ -1703,7 +1703,7 @@ export const messages = {
   "marketplace.plugin.mercury.prompt.receipts": "ما المعاملات هذا الشهر التي ينقصها إيصال أو ملاحظة؟",
   "marketplace.plugin.metaAds.tagline": "حملات إعلانات Facebook وInstagram",
   "marketplace.plugin.metaAds.description":
-    "إذا عرض Facebook رسالة «App inactive»، فلن يتمكن حسابك من الاتصال عبر تطبيق تسجيل الدخول هذا. اسأل مسؤول الخادم عما إذا كان لدى مؤسستك تطبيق Meta معتمد. عند توفر الوصول، يستطيع الوكلاء قراءة نتائج الحملات والمجموعات الإعلانية والإعلانات وصياغة تغييرات على الحملات في الحسابات الإعلانية التي تديرها.",
+    "يستطيع الوكلاء قراءة نتائج الحملات والمجموعات الإعلانية والإعلانات وصياغة تغييرات على الحملات في الحسابات الإعلانية التي تديرها.",
   "marketplace.plugin.metaAds.app": "تقارير الحملات وإدارتها، عبر خادم MCP الخاص بـ Meta مع تسجيل الدخول عبر المتصفح.",
   "marketplace.plugin.metaAds.prompt.performance":
     "كيف كان أداء حملاتي الأسبوع الماضي؟ اعرض الإنفاق والنتائج وتكلفة النتيجة.",
@@ -2054,9 +2054,9 @@ export const messages = {
   "marketplace.plugin.searchatlas.prompt.lostRank": "ما الكلمات المفتاحية لموقعي التي خسرت ترتيبها هذا الأسبوع؟",
   "marketplace.plugin.searchatlas.prompt.audit": "لخّص أهم المشكلات من أحدث تدقيق لموقعي.",
   "marketplace.plugin.searchatlas.prompt.outline": "اكتب مسودة مخطط لمقالة مدونة عن SEO المحلي.",
-  "marketplace.plugin.glimpse.tagline": "Google Trends وحجم البحث",
+  "marketplace.plugin.glimpse.tagline": "Google Trends وحجم البحث التقديري",
   "marketplace.plugin.glimpse.description":
-    "يتيح Glimpse للوكلاء مقارنة الكلمات المفتاحية واكتشاف الأنماط الموسمية وتقدير حجم البحث حسب البلد. سجّل الدخول عبر المتصفح. الاستخدام المجاني محدود والطلبات المدفوعة معطّلة افتراضيًا.",
+    "قارن الكلمات المفتاحية وحلّل الأنماط الموسمية وتتبّع الطلب باستخدام بيانات Google Trends والتقديرات العددية لعمليات البحث. استكشف بيانات خمس سنوات على مستوى العالم أو حسب البلد. سجّل الدخول عبر المتصفح. الاستخدام المجاني محدود، والطلبات المدفوعة معطّلة تلقائيًا.",
   "marketplace.plugin.glimpse.app": "استكشف الاهتمام بالبحث وحجم البحث التقديري باستخدام Glimpse.",
   "marketplace.plugin.glimpse.prompt.coffee": "متى يبلغ الاهتمام بالبحث عن القهوة ذروته في الولايات المتحدة؟",
   "marketplace.plugin.glimpse.prompt.pickleball":
@@ -2619,7 +2619,8 @@ export const messages = {
   "marketplace.skills.library.deleteDescription":
     "يحذف هذه المهارة من مكتبة المهارات. ويفقدها أيضًا الوكلاء الذين يملكونها.",
   "marketplace.skills.library.confirmTitle": "حذف «{name}»؟",
-  "marketplace.skills.library.confirmDescription": "يحذف هذا المهارة من مكتبة المهارات. لا يمكن التراجع عن ذلك.",
+  "marketplace.skills.library.confirmDescription":
+    "يحذف هذا المهارة من مكتبة المهارات. إذا كانت دردشة سير العمل تملكها، فستفقدها أيضًا. لا يمكن التراجع عن ذلك.",
   "marketplace.skills.library.confirm": "حذف المهارة",
   "marketplace.skills.library.removedFrom": {
     zero: "لن تُزال من أي وكيل",
@@ -2650,7 +2651,7 @@ export const messages = {
     other: "حذف {count} مهارة؟",
   },
   "marketplace.skills.library.confirmManyDescription":
-    "لا يملك أي وكيل هذه المهارات. يحذفها هذا من مكتبة المهارات. لا يمكن التراجع عن ذلك.",
+    "يحذف هذا هذه المهارات من مكتبة المهارات. إذا كانت دردشة سير العمل تملك إحداها، فستفقدها أيضًا. لا يمكن التراجع عن ذلك.",
   "marketplace.skills.library.confirmMany": {
     zero: "حذف {count} مهارة",
     one: "حذف مهارة واحدة",

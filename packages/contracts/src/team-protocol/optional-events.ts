@@ -50,6 +50,7 @@ import { type LibraryFoldersEvent, libraryFoldersEvent } from "./library-folders
 import { type LiveVoiceEvent, liveVoiceEvent } from "./live-voice-v1";
 import { type MachineAlertEvent, machineAlertEvent } from "./machine-resources-v1";
 import { type McpServersEvent, mcpServersEvent } from "./mcp-servers-events-v1";
+import { type MemberLicensedEvent, memberLicensedEvent } from "./member-licensed-v1";
 import { type MessagePinsEvent, messagePinsEvent } from "./message-pins-v1";
 import { type ModelSwitchErrorEvent, modelSwitchErrorEvent } from "./model-switch-error-v1";
 import { type NearWalletEvent, nearWalletEvent } from "./near-wallet-v1";
@@ -69,6 +70,7 @@ import {
   routineThreadTurnToCurrent,
 } from "./routine-thread-turn-v1";
 import { type RunningTurnStepsEvent, runningTurnStepsEvent } from "./running-turn-steps-v1";
+import { type ScreenAssistantPreviewEvent, screenAssistantPreviewEvent } from "./screen-assistant-v1";
 import { type SidebarFoldersEvent, sidebarFoldersEvent } from "./sidebar-folders-v1";
 import { type SidebarPinsEvent, sidebarPinsEvent } from "./sidebar-pins-v1";
 import { type SkillsEvent, skillsEvent } from "./skills-events-v1";
@@ -93,6 +95,7 @@ export type OptionalTeamEvent =
   | AgentThreadReadsEvent
   | AgentThreadRequestsEvent
   | ChatColorsEvent
+  | MemberLicensedEvent
   | ClientBrowserCommandEvent
   | ClientComputerEvent
   | BrowserAppLinksEvent
@@ -135,6 +138,7 @@ export type OptionalTeamEvent =
   | UserAnswerTurnCompletedEvent
   | (RoutineThreadTurnCompletedEvent & { routineReport?: RoutineReportTarget })
   | RoutineFlowsEvent
+  | ScreenAssistantPreviewEvent
   | UsageCreditsEvent
   | VaultEvent
   | NearWalletEvent
@@ -168,6 +172,7 @@ const OPTIONAL_EVENT_PARSERS: Record<
   "agent-session-settings-changed": agentSessionSettingsEvent,
   "agent-voices-changed": agentVoicesEvent,
   "chat-colors-changed": chatColorsEvent,
+  "member-licensed-changed": memberLicensedEvent,
   "client-browser-command": clientBrowserCommandEvent,
   "client-computer-command": clientComputerEvent,
   "browser-app-links-changed": browserAppLinksEvent,
@@ -216,6 +221,8 @@ const OPTIONAL_EVENT_PARSERS: Record<
   "agent-thread-requests-changed": agentThreadRequestsEvent,
   "routine-thread-turn-completed": routineThreadTurnEvent,
   "routine-flows-changed": routineFlowsEvent,
+  "screen-assistant-ink": screenAssistantPreviewEvent,
+  "screen-assistant-reply": screenAssistantPreviewEvent,
   "usage-credits-changed": usageCreditsEvent,
   "vault-changed": vaultEvent,
   "near-wallet-changed": nearWalletEvent,
@@ -301,6 +308,7 @@ const SCALAR_EVENT_TYPES_WITHOUT_MESSAGE_EXTENSIONS: ReadonlySet<string> = new S
   "agent-colors-changed",
   "agent-voices-changed",
   "chat-colors-changed",
+  "member-licensed-changed",
   "hidden-agents-changed",
   "sidebar-layout-changed",
   "sidebar-folders-changed",
@@ -310,6 +318,8 @@ const SCALAR_EVENT_TYPES_WITHOUT_MESSAGE_EXTENSIONS: ReadonlySet<string> = new S
   "browser-changed",
   "browser-control-changed",
   "browser-user-control-changed",
+  "screen-assistant-ink",
+  "screen-assistant-reply",
 ]);
 
 export function eventSkipsMessageExtensions(type: string): boolean {

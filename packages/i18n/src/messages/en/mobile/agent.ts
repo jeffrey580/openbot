@@ -77,6 +77,7 @@ export const messages = defineMessages("mobile.agent", {
   "mobile.agent.files.total": "{name} uses {size}",
   "mobile.agent.files.chatsBySize": "Chats by size",
   "mobile.agent.files.fileCount": { one: "{count} file", other: "{count} files" },
+  "mobile.agent.files.fileCountMore": { one: "{count}+ file", other: "{count}+ files" },
   "mobile.agent.files.messageCount": { one: "{count} message", other: "{count} messages" },
   "mobile.agent.files.files": "Files",
   "mobile.agent.files.empty": "Files you send to {name} and files it makes show here.",
@@ -427,6 +428,12 @@ export const messages = defineMessages("mobile.agent", {
   "mobile.agent.host.automation": "Local scripts",
   "mobile.agent.host.automationFooter":
     "Let scripts on the host send messages, run routines, answer questions, and accept or decline approvals",
+  "mobile.agent.host.automationOff": "Off",
+  "mobile.agent.host.automationView": "View only",
+  "mobile.agent.host.automationFull": "Full",
+  "mobile.agent.host.automationFooterOff": "Local scripts cannot see or control this agent.",
+  "mobile.agent.host.automationFooterView":
+    "Local scripts can read this agent's name, avatar, and status. They cannot send messages, run routines, or accept approvals.",
   "mobile.agent.host.failed": "Could not change this setting.",
   "mobile.agent.host.unsupported": "This host cannot change these settings from a remote device.",
   "mobile.agent.backupModels.title": "Backup models",

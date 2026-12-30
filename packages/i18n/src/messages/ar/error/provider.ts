@@ -335,6 +335,8 @@ export const messages = {
     "لا يستطيع هذا النموذج قراءة ملف أو صورة في هذه الدردشة. بدأ OpenBot جلسة OpenCode جديدة مع سجل الدردشة. أرسل رسالتك مرة أخرى بدون الملف، أو اختر نموذجًا يمكنه قراءة الملفات. إذا أضفت هذا النموذج إلى مزوّد مخصص، فألغِ تحديد «الصور» في «يقبل» في إعداداته.",
   "error.provider.opencodeOutOfMemory":
     "نفدت ذاكرة خادم النموذج لهذه المحادثة. ابدأ محادثة جديدة، أو حمّل النموذج بطول سياق أصغر وأدخل النافذة نفسها في إعدادات مزوده في OpenBot.",
+  "error.provider.modelServerContextFull":
+    "لم يعد لدى خادم النموذج سياق متاح، وربما يعود ذلك إلى أن محادثات أخرى كانت تستخدمه في الوقت نفسه. انتظر حتى تنتهي، ثم حاول مرة أخرى. إذا تكرر ذلك وكنت تشغّل النموذج بنفسك، فحمّله بطول سياق أكبر.",
   "error.provider.opencodeContextTooSmall":
     "هذه المحادثة لا تتسع في نافذة سياق النموذج. في Ollama أو LM Studio، حمّل النموذج بطول سياق أكبر، وأدخل النافذة نفسها في إعدادات مزوده في OpenBot. أو اختر نموذجًا أكبر.",
   "error.provider.customEndpointContextTooSmall":
@@ -450,6 +452,8 @@ export const messages = {
     "نفّذ {provider} بعض الخطوات لكنه لم يُجب. اسأل الوكيل عمّا فعله قبل أن تحاول مرة أخرى.",
   "error.provider.routineNoReport":
     "نفّذ {provider} بعض الخطوات لكنه لم يرسل تقريرًا. افتح التشغيل لترى ما فعله الوكيل قبل أن تشغّل الروتين مرة أخرى.",
+  "error.provider.workflowStepNoAnswer":
+    "أنجز {provider} بعض العمل لكنه لم يكتب إجابة لهذه الخطوة. افتح دردشة الوكيل لترى ما فعله قبل أن تشغّل الخطوة مرة أخرى.",
   "error.provider.acpRefusedNoReason": "توقف {provider} بدون إجابة. أرسل الرسالة مرة أخرى.",
   "error.provider.channelNoAnswer":
     "أنهى {provider} الدور بدون إجابة. في القناة، انقر على «متابعة» لتشغيل المهمة مرة أخرى، أو على «إعادة الإسناد» لإعطائها لعضو آخر.",
@@ -516,6 +520,8 @@ export const messages = {
     "لا يستطيع Grok الاتصال بخدمته. تحقق من اتصالك بالإنترنت، ثم أرسل الرسالة مرة أخرى.",
   "error.provider.grokRefused":
     "رفض نموذج Grok هذا الطلب. غيّر الطلب، أو اختر نموذجًا آخر لهذا الوكيل، ثم حاول مرة أخرى.\n{detail}",
+  "error.provider.grokRequestRefused":
+    "رفض مزوّد النموذج هذه الدردشة. بدأ OpenBot جلسة Grok جديدة بسجل الدردشة. إذا ظهر هذا الخطأ مرة أخرى، فأرسل رسالتك في سلسلة جديدة، أو اختر نموذجًا آخر.\n{detail}",
   "error.provider.kiroNeedsV3Engine":
     'لا يمكن لـ {provider} استخدام أدوات هذا الوكيل في محركه الأقدم. عدّل وكيل ACP المخصص هذا، وأضف "--agent-engine=v3" في نهاية الوسائط، ثم أرسل الرسالة مرة أخرى. يتطلب هذا Kiro CLI 2.36 أو أحدث.',
   "error.provider.antigravityRemoteWindowsSignIn":
@@ -531,6 +537,7 @@ export const messages = {
     "تعذّر على Cursor الاتصال بخادمه باستخدام تسجيل دخولك. تحقّق من اتصالك بالإنترنت، ثم سجّل الدخول إلى Cursor مرة أخرى.",
   "error.provider.copilotAccountRefused":
     "لا يسمح GitHub لهذا الحساب باستخدام Copilot CLI. لن يفيد تسجيل الدخول مرة أخرى. اطلب من مسؤول مؤسستك على GitHub تفعيل سياسة Copilot CLI، أو تحقّق من خطة Copilot الخاصة بك.",
+  "error.provider.cursorCommandNoResult": "لم يُرجع Cursor أي نتيجة لهذا الأمر. ربما لم يُنفَّذ.",
   "error.provider.cursorNoModels":
     "لم يرسل Cursor قائمة النماذج. اختر «اتصال» لتسجيل الدخول إلى Cursor مرة أخرى. إذا بقيت هذه الرسالة، فتحقق من أن خطة Cursor تتضمن نماذج.",
   "error.provider.geminiNoModels":
@@ -585,6 +592,10 @@ export const messages = {
     "فقد Hermes اتصاله أثناء هذه الرسالة، لذا لا يعرف ما إذا كان العمل قد اكتمل. تحقق مما فعله الوكيل قبل أن ترسل الرسالة مرة أخرى.",
   "error.provider.hermesModelSwitchFailed":
     "تعذّر على Hermes التبديل إلى هذا النموذج. تحقّق من اسم النموذج واسم المزوّد في رسالتك، أو اختر نموذجًا لهذا الوكيل من منتقي النماذج.",
+  "error.provider.hermesBackgroundTaskOff":
+    "لا يمكن تشغيل Hermes لأن مهمته في الخلفية متوقفة في Windows. افتح «برنامج جدولة المهام» (Task Scheduler)، وانقر بزر الماوس الأيمن على مهمة Hermes واختر «تمكين». ثم أعد تشغيل OpenBot.",
+  "error.provider.hermesBackgroundServiceUnavailable":
+    "لا يمكن لـ Hermes تشغيل خدمته في الخلفية، لذا لا يمكن لوكلاء Hermes العمل الآن. وكلاؤك الآخرون ما زالوا يعملون. تحقق من تثبيت Hermes على الكمبيوتر الذي يشغّله، ثم أعد تشغيل OpenBot.",
   "error.provider.copilotThinkingRejected":
     "تعذّر على GitHub Copilot استخدام هذا النموذج: لم يقبل النموذج إعداد التفكير. اختر نموذجًا آخر لهذا الوكيل، ثم أرسل رسالتك مرة أخرى.",
   "error.provider.copilotAnswerIncomplete":

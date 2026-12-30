@@ -79,6 +79,7 @@ export const messages = {
   "mobile.agent.files.total": "{name} の使用量: {size}",
   "mobile.agent.files.chatsBySize": "サイズ別のチャット",
   "mobile.agent.files.fileCount": { other: "{count} 個のファイル" },
+  "mobile.agent.files.fileCountMore": { other: "{count}+ 個のファイル" },
   "mobile.agent.files.messageCount": { other: "{count} 件のメッセージ" },
   "mobile.agent.files.files": "ファイル",
   "mobile.agent.files.empty": "{name} に送ったファイルと {name} が作ったファイルがここに表示されます。",
@@ -436,6 +437,12 @@ export const messages = {
   "mobile.agent.host.automation": "ローカルスクリプト",
   "mobile.agent.host.automationFooter":
     "ホスト上のスクリプトによるメッセージの送信、ルーティンの実行、質問への回答、承認リクエストの許可または拒否を許可します",
+  "mobile.agent.host.automationOff": "オフ",
+  "mobile.agent.host.automationView": "表示のみ",
+  "mobile.agent.host.automationFull": "フル",
+  "mobile.agent.host.automationFooterOff": "ローカルスクリプトはこのエージェントを表示も操作もできません。",
+  "mobile.agent.host.automationFooterView":
+    "ローカルスクリプトはこのエージェントの名前、アバター、状態だけを読み取れます。メッセージ送信、ルーティン実行、承認はできません。",
   "mobile.agent.host.failed": "この設定を変更できませんでした。",
   "mobile.agent.host.unsupported": "このホストでは、リモートデバイスからこれらの設定を変更できません。",
   "mobile.agent.backupModels.title": "バックアップモデル",

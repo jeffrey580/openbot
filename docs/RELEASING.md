@@ -210,6 +210,11 @@ stops at the first such answer and downloads the full installer one time. The fi
 [electron-builder#10343](https://github.com/electron-userland/electron-builder/pull/10343) is only in
 electron-updater 7: 6.8.12 does not have it. Keep this part until the new version has it.
 
+The same patch gives each update check request a limit of 60 seconds (`ElectronHttpExecutor.request`).
+electron-updater starts its own limit on the `socket` event of the request, which `net.request` of Electron
+does not send, so a request with no answer never ended. Each later check then waited for that same request.
+electron-updater 7.0.0-alpha.17 does not have a fix. Downloads do not use this limit.
+
 When the earlier uninstaller fails during an update that OpenBot started, the installer starts the
 earlier copy again (`openBotStartRestoredApp` in `build/installer.nsh`). It reads the folder from
 the `InstallLocation` registry value: the template declares `$installationDir` after
@@ -884,7 +889,9 @@ npm packages) is part of the macOS, Windows and Linux applications, in `voice/ru
 also holds the pinned Silero VAD v5 speech detector (`silero_vad_v5.onnx`, 2.3 MB, MIT, notice in
 `NOTICE`), which `scripts/prepare-voice.ts` downloads and checks. Before a Whisper model (local or
 Groq) transcribes a recording, the transcription host runs the detector, and a recording with no
-speech gives an empty text and is not uploaded. When the file is missing, transcription works as
+speech gives an empty text and is not uploaded. In a voice conversation with Open microphone, the host first
+runs the detector with a stricter value on the recording at a normal level, for every dictation service. A
+recording with no clear speech, such as a cough, is not transcribed and not sent. When the file is missing, transcription works as
 before. Each Linux AppImage carries the voice and remote desktop runtimes of its architecture. The NVIDIA Parakeet TDT 0.6B v3 int8 model is not part of an application or update
 artifact. OpenBot downloads its four pinned files on first voice use, checks the size and SHA-256 of
 each, and keeps the verified files in `runtimes/parakeet-tdt-0.6b-v3-int8` in the user data directory

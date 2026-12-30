@@ -19,6 +19,7 @@ interface ChatVirtualizerOptions<TScrollElement extends Element, TItemElement ex
   keptIndexes?: () => readonly number[];
   stickToLatest?: () => boolean;
   followLatest?: (element: TScrollElement) => void;
+  followsAtOnce?: () => boolean;
   onChange?: (virtualizer: Virtualizer<TScrollElement, TItemElement>) => void;
   drawLatestFirst?: () => boolean;
   onRowsDrawn?: (element: TScrollElement) => void;
@@ -38,11 +39,13 @@ export interface ChatVirtualizer<TItemElement extends Element> {
   noteOpeningScrollWrite: () => void;
 }
 
-const STATIC_CHAT_LIMIT = 100;
-const STATIC_CHAT_RETURN = 10;
+const STATIC_CHAT_LIMIT = 36;
+const STATIC_CHAT_RETURN = 6;
 const LATEST_ROWS_FIRST = 10;
 const EARLIER_ROWS_PER_FRAME = 5;
 const SCROLL_END_THRESHOLD = 80;
+const SMOOTH_JUMP_SETTLE_FRAMES = 4;
+const NEXT_JUMP_START_MS = 150;
 
 export function createChatVirtualizer<TScrollElement extends Element, TItemElement extends Element>(
   options: ChatVirtualizerOptions<TScrollElement, TItemElement>,
@@ -72,6 +75,7 @@ export function createChatVirtualizer<TScrollElement extends Element, TItemEleme
   let itemKey = options.getItemKey;
   let reportScrollOffset: ((offset: number, isScrolling: boolean) => void) | undefined;
   let virtualizerWriteUnread = false;
+  let measuresAddedRows = false;
   const writeScroll = (
     offset: number,
     scroll: Parameters<typeof elementScroll>[1],
@@ -113,6 +117,7 @@ export function createChatVirtualizer<TScrollElement extends Element, TItemEleme
         writeScroll(offset, scroll, instance);
         return;
       }
+      if (measuresAddedRows) return;
       options.followLatest?.(element);
     },
     overscan: 5,
@@ -126,6 +131,44 @@ export function createChatVirtualizer<TScrollElement extends Element, TItemEleme
     return previous ? count > STATIC_CHAT_LIMIT - STATIC_CHAT_RETURN : count > STATIC_CHAT_LIMIT;
   });
   let refreshQueued = false;
+  let smoothJumpPending = false;
+  let wasScrolling = false;
+  let settleFrame: number | undefined;
+  let settleNotBefore = 0;
+  const measureRenderedRows = (): void => {
+    syncScrollEndThreshold(virtualizer);
+    const sizes = [...virtualizer.elementsCache.values()]
+      .filter((element) => element.isConnected)
+      .map((element) => [virtualizer.indexFromElement(element), element.getBoundingClientRect().height] as const);
+    for (const [index, size] of sizes) virtualizer.resizeItem(index, Math.round(size));
+  };
+  const settleSmoothJump = (frames: number): void => {
+    settleFrame = requestAnimationFrame(() => {
+      settleFrame = undefined;
+      if (virtualizer.isScrolling) return;
+      if (frames > 1 || performance.now() < settleNotBefore) {
+        settleSmoothJump(frames - 1);
+        return;
+      }
+      smoothJumpPending = false;
+      virtualizer.cancelScroll();
+      if (untrack(virtualized)) measureRenderedRows();
+    });
+  };
+  const restartPendingSettle = (): void => {
+    if (settleFrame === undefined) return;
+    cancelAnimationFrame(settleFrame);
+    settleNotBefore = performance.now() + NEXT_JUMP_START_MS;
+    settleSmoothJump(SMOOTH_JUMP_SETTLE_FRAMES);
+  };
+  const measureRowsAfterSmoothJump = (): void => {
+    const ended = wasScrolling && !virtualizer.isScrolling;
+    wasScrolling = virtualizer.isScrolling;
+    if (smoothJumpPending && ended && settleFrame === undefined) settleSmoothJump(SMOOTH_JUMP_SETTLE_FRAMES);
+  };
+  onCleanup(() => {
+    if (settleFrame !== undefined) cancelAnimationFrame(settleFrame);
+  });
 
   const stopDrawingEarlierRows = (): void => {
     if (drawFrame !== undefined) cancelAnimationFrame(drawFrame);
@@ -139,7 +182,17 @@ export function createChatVirtualizer<TScrollElement extends Element, TItemEleme
 
   const unmeasuredRows = new Set<TItemElement>();
   let measureQueued = false;
+  let measureEnteredRows = false;
   let pruneQueued = false;
+  let staticPrependAnchor:
+    | {
+        scrollElement: TScrollElement;
+        scrollTop: number;
+        scrollHeight: number;
+        anchorIndex: number;
+        anchorOffset: number;
+      }
+    | undefined;
 
   const pruneDisconnectedElements = (): void => {
     if (virtualizer.elementsCache.size > 0) virtualizer.measureElement(null);
@@ -157,23 +210,37 @@ export function createChatVirtualizer<TScrollElement extends Element, TItemEleme
     });
   };
 
+  const arrivedRowHeights = (): (readonly [index: number, height: number])[] => {
+    const follows = untrack(() => options.followsAtOnce?.() === true && options.stickToLatest?.() === true);
+    if (!follows || virtualizer.itemSizeCache.size === 0) return [];
+    return [...unmeasuredRows].flatMap((row) => {
+      const index = row.isConnected ? virtualizer.indexFromElement(row) : -1;
+      if (index < 0 || virtualizer.itemSizeCache.has(options.getItemKey(index))) return [];
+      return [[index, Math.round(row.getBoundingClientRect().height)] as const];
+    });
+  };
+
   const measureNewRows = (): void => {
     measureQueued = false;
     pruneDisconnectedElements();
+    const arrived = arrivedRowHeights();
     for (const element of unmeasuredRows) if (element.isConnected) virtualizer.measureElement(element);
     unmeasuredRows.clear();
+    for (const [index, height] of arrived) virtualizer.resizeItem(index, height);
   };
 
   const drawRowsFrom = (index: number): void => {
     const element = options.getScrollElement();
     const distanceFromEnd = element ? element.scrollHeight - element.scrollTop : undefined;
     drawFrom = index;
-    flush(refresh);
-    const drawnHeights = [...unmeasuredRows]
-      .filter((row) => row.isConnected)
-      .map((row) => [row, Math.round(row.getBoundingClientRect().height)] as const);
-    measureNewRows();
-    for (const [row, height] of drawnHeights) virtualizer.resizeItem(virtualizer.indexFromElement(row), height);
+    flush(() => refresh());
+    if (untrack(virtualized)) {
+      const drawnHeights = [...unmeasuredRows]
+        .filter((row) => row.isConnected)
+        .map((row) => [row, Math.round(row.getBoundingClientRect().height)] as const);
+      measureNewRows();
+      for (const [row, height] of drawnHeights) virtualizer.resizeItem(virtualizer.indexFromElement(row), height);
+    }
     if (element && distanceFromEnd !== undefined) {
       element.scrollTop = element.scrollHeight - distanceFromEnd;
       reportLiveScrollOffset(element);
@@ -237,13 +304,17 @@ export function createChatVirtualizer<TScrollElement extends Element, TItemEleme
     });
   };
 
-  const refresh = (): void => {
-    pruneDisconnectedElements();
-    const measured = [...virtualizer.getVirtualItems()];
-    const count = options.count();
+  const refresh = (updateTotalSize = true): void => {
     const isVirtualized = untrack(virtualized);
-    if (isVirtualized) stopDrawingEarlierRows();
+    const count = options.count();
+    if (isVirtualized) {
+      pruneDisconnectedElements();
+      stopDrawingEarlierRows();
+    } else if (virtualizer.elementsCache.size > 0) {
+      pruneDisconnectedElements();
+    }
     drawFrom = Math.min(drawFrom, latestRowsStart(count));
+    const measured = isVirtualized ? [...virtualizer.getVirtualItems()] : [];
     const items =
       !isVirtualized || measured.length === 0
         ? fallbackItems(
@@ -273,8 +344,65 @@ export function createChatVirtualizer<TScrollElement extends Element, TItemEleme
         ? current
         : nextItems,
     );
-    setTotalSize(virtualizer.getTotalSize() || count * options.estimateSize(0));
-    if (virtualizer.elementsCache.size > nextItems.length) schedulePrune();
+    if (updateTotalSize)
+      setTotalSize((isVirtualized ? virtualizer.getTotalSize() : 0) || count * options.estimateSize(0));
+    if (isVirtualized && virtualizer.elementsCache.size > nextItems.length) schedulePrune();
+    if (isVirtualized && measureEnteredRows) {
+      measureEnteredRows = false;
+      queueMicrotask(() => {
+        if (!untrack(virtualized)) return;
+        const scrollElement = options.getScrollElement();
+        if (!scrollElement) return;
+        for (const row of scrollElement.querySelectorAll<TItemElement>(".virtual-chat-row[data-index]")) {
+          if (row.isConnected) unmeasuredRows.add(row);
+        }
+        if (unmeasuredRows.size > 0 && !measureQueued) measureNewRows();
+      });
+    }
+    if (!isVirtualized && staticPrependAnchor) {
+      const anchor = staticPrependAnchor;
+      staticPrependAnchor = undefined;
+      queueMicrotask(() => {
+        if (untrack(virtualized) || !anchor.scrollElement.isConnected) return;
+        const element = anchor.scrollElement;
+        if (anchor.anchorIndex >= 0) {
+          const row = element.querySelector<HTMLElement>(`.virtual-chat-row[data-index="${anchor.anchorIndex}"]`);
+          if (row) {
+            const delta = row.getBoundingClientRect().top - element.getBoundingClientRect().top - anchor.anchorOffset;
+            if (delta !== 0) {
+              element.scrollTop += delta;
+              reportLiveScrollOffset(element);
+            }
+            return;
+          }
+        }
+        const delta = element.scrollHeight - anchor.scrollHeight;
+        if (delta > 0) {
+          element.scrollTop = anchor.scrollTop + delta;
+          reportLiveScrollOffset(element);
+        }
+      });
+    }
+  };
+
+  const measureAddedRows = (): void => {
+    if (!untrack(virtualized) || virtualizer.itemSizeCache.size === 0 || !untrack(() => options.stickToLatest?.()))
+      return;
+    const readFrom = virtualizer.scrollOffset ?? 0;
+    const added = virtualizer
+      .getVirtualItems()
+      .filter((item) => item.start >= readFrom && !virtualizer.itemSizeCache.has(item.key));
+    if (added.length === 0) return;
+    flush(() => refresh(false));
+    const scrollElement = options.getScrollElement();
+    const heights = added.flatMap(({ index }) => {
+      const row = scrollElement?.querySelector(`.virtual-chat-row[data-index="${index}"]`);
+      const height = row ? Math.round(row.getBoundingClientRect().height) : 0;
+      return height > 0 ? [{ index, height }] : [];
+    });
+    measuresAddedRows = true;
+    for (const { index, height } of heights) virtualizer.resizeItem(index, height);
+    measuresAddedRows = false;
   };
 
   const scheduleRefresh = (): void => {
@@ -282,6 +410,7 @@ export function createChatVirtualizer<TScrollElement extends Element, TItemEleme
     refreshQueued = true;
     queueMicrotask(() => {
       refreshQueued = false;
+      measureAddedRows();
       refresh();
     });
   };
@@ -290,20 +419,33 @@ export function createChatVirtualizer<TScrollElement extends Element, TItemEleme
   let keptKeys: readonly [VirtualItem["key"], VirtualItem["key"]] | undefined;
   let keptPageIndexes: readonly number[] = [];
 
-  const drawnIndexes = (range: Range): number[] =>
-    withKeptIndexes(
-      keptRows ? withSelectedRows(range, keptRows) : defaultRangeExtractor(range),
-      [...keptPageIndexes, ...focusedRow(range.count)],
-      range.count,
-    );
-
   let focusKeepsRow = false;
 
-  const focusedRow = (count: number): readonly number[] => {
+  const focusedRowIndex = (count: number): number | undefined => {
     const focused = document.activeElement;
-    const kept = [...virtualizer.elementsCache].find(([, element]) => element.contains(focused));
-    focusKeepsRow = kept !== undefined;
-    return (kept && untrack(() => rowsWithKeys([kept[0], kept[0]], count))?.slice(0, 1)) ?? [];
+    const scrollElement = virtualizer.scrollElement ?? options.getScrollElement();
+    if (!focused || !scrollElement || focused === scrollElement || !scrollElement.contains(focused)) {
+      focusKeepsRow = false;
+      return undefined;
+    }
+    let keptKey: VirtualItem["key"] | undefined;
+    for (const [key, element] of virtualizer.elementsCache) {
+      if (element.contains(focused)) {
+        keptKey = key;
+        break;
+      }
+    }
+    focusKeepsRow = keptKey !== undefined;
+    if (keptKey === undefined) return undefined;
+    return untrack(() => rowsWithKeys([keptKey, keptKey], count))?.[0];
+  };
+
+  const drawnIndexes = (range: Range): number[] => {
+    const base = keptRows ? withSelectedRows(range, keptRows) : defaultRangeExtractor(range);
+    const focusedIndex = focusedRowIndex(range.count);
+    if (keptPageIndexes.length === 0 && focusedIndex === undefined) return base;
+    const kept = focusedIndex === undefined ? keptPageIndexes : [...keptPageIndexes, focusedIndex];
+    return withKeptIndexes(base, kept, range.count);
   };
 
   const updateKeptRows = (): void => {
@@ -377,17 +519,20 @@ export function createChatVirtualizer<TScrollElement extends Element, TItemEleme
     return next;
   });
 
+  let wasVirtualized = false;
+
   createEffect(
     () => {
       const keys = rowKeys();
       return {
         count: keys.length,
         keys,
+        isVirtualized: virtualized(),
         scrollMargin: options.scrollMargin(),
         kept: options.keptIndexes?.() ?? [],
       };
     },
-    ({ count, keys, scrollMargin, kept }) => {
+    ({ count, keys, isVirtualized, scrollMargin, kept }) => {
       untrack(() => {
         keptPageIndexes = kept;
         const previousKeys = itemKeys;
@@ -399,22 +544,68 @@ export function createChatVirtualizer<TScrollElement extends Element, TItemEleme
         if (keys !== drawnRowsKeys && !keepsDrawnLatestRows(previousKeys, keys) && opensOtherRows(keys))
           drawLatestRowsFirst(count);
         drawnRowsKeys = keys;
+        if (!isVirtualized) {
+          const leavingVirtual = wasVirtualized;
+          if (leavingVirtual) {
+            wasVirtualized = false;
+            measureEnteredRows = false;
+            staticPrependAnchor = undefined;
+            unmeasuredRows.clear();
+            if (virtualizer.elementsCache.size > 0) virtualizer.measureElement(null);
+          } else if (previousKeys && previousKeys.length > 0 && count > previousKeys.length) {
+            const firstPrevKey = previousKeys[0];
+            const prepended = firstPrevKey !== undefined ? keys.indexOf(firstPrevKey) : -1;
+            if (prepended > 0) {
+              const scrollElement = options.getScrollElement();
+              if (scrollElement) {
+                const viewTop = scrollElement.getBoundingClientRect().top;
+                let anchorIndex = -1;
+                let anchorOffset = 0;
+                for (const row of scrollElement.querySelectorAll<HTMLElement>(".virtual-chat-row[data-index]")) {
+                  const raw = row.getAttribute("data-index");
+                  const index = raw === null ? Number.NaN : Number(raw);
+                  if (!Number.isInteger(index) || index < 0 || index >= previousKeys.length) continue;
+                  const rect = row.getBoundingClientRect();
+                  if (rect.bottom > viewTop) {
+                    anchorIndex = index + prepended;
+                    anchorOffset = rect.top - viewTop;
+                    break;
+                  }
+                }
+                staticPrependAnchor = {
+                  scrollElement,
+                  scrollTop: scrollElement.scrollTop,
+                  scrollHeight: scrollElement.scrollHeight,
+                  anchorIndex,
+                  anchorOffset,
+                };
+              }
+            }
+          }
+          const staticCount = count > 0 ? 1 : 0;
+          if (leavingVirtual || virtualizer.options.count !== staticCount) {
+            virtualizer.setOptions({
+              ...virtualizer.options,
+              count: staticCount,
+              getScrollElement: options.getScrollElement,
+              estimateSize: options.estimateSize,
+              getItemKey: itemKey,
+              scrollMargin,
+              rangeExtractor: (range) => (range.count > 0 ? [0] : []),
+              onChange: (instance) => {
+                untrack(() => options.onChange?.(instance));
+              },
+            });
+            virtualizer._willUpdate();
+            if (staticCount > 0) untrack(() => options.onChange?.(virtualizer));
+          }
+          return;
+        }
+        staticPrependAnchor = undefined;
+        const enteredVirtual = !wasVirtualized;
+        wasVirtualized = true;
         if (keptKeys) keepRows(rowsWithKeys(keptKeys, count));
         syncScrollEndThreshold(virtualizer);
-        virtualizer.setOptions({
-          ...virtualizer.options,
-          followOnAppend: options.followLatest || options.stickToLatest?.() === false ? false : "auto",
-          count,
-          getScrollElement: options.getScrollElement,
-          estimateSize: options.estimateSize,
-          getItemKey: itemKey,
-          scrollMargin,
-          rangeExtractor: (range) => drawnIndexes(range),
-          onChange: (instance) => {
-            scheduleRefresh();
-            untrack(() => options.onChange?.(instance));
-          },
-        });
         if (keysChanged && virtualizer.itemSizeCache.size > 0) {
           if (count === 0) {
             virtualizer.itemSizeCache.clear();
@@ -435,6 +626,37 @@ export function createChatVirtualizer<TScrollElement extends Element, TItemEleme
             if (!overlaps) virtualizer.itemSizeCache.clear();
           }
         }
+        if (enteredVirtual) {
+          measureEnteredRows = true;
+          const scrollElement = options.getScrollElement();
+          if (scrollElement && previousKeys && previousKeys.length > 0) {
+            const nextKeySet = new Set<VirtualItem["key"]>(keys);
+            for (const row of scrollElement.querySelectorAll<TItemElement>(".virtual-chat-row[data-index]")) {
+              const rawIndex = row.getAttribute("data-index");
+              const index = rawIndex === null ? Number.NaN : Number(rawIndex);
+              if (!Number.isInteger(index) || index < 0 || index >= previousKeys.length) continue;
+              const prevKey = previousKeys[index];
+              if (prevKey === undefined || !nextKeySet.has(prevKey)) continue;
+              const height = Math.round(row.getBoundingClientRect().height);
+              if (height > 0) virtualizer.itemSizeCache.set(prevKey, height);
+            }
+          }
+        }
+        virtualizer.setOptions({
+          ...virtualizer.options,
+          followOnAppend: options.followLatest || options.stickToLatest?.() === false ? false : "auto",
+          count,
+          getScrollElement: options.getScrollElement,
+          estimateSize: options.estimateSize,
+          getItemKey: itemKey,
+          scrollMargin,
+          rangeExtractor: (range) => drawnIndexes(range),
+          onChange: (instance) => {
+            measureRowsAfterSmoothJump();
+            scheduleRefresh();
+            untrack(() => options.onChange?.(instance));
+          },
+        });
         virtualizer._willUpdate();
       });
       scheduleRefresh();
@@ -443,6 +665,8 @@ export function createChatVirtualizer<TScrollElement extends Element, TItemEleme
 
   onCleanup(() => {
     stopDrawingEarlierRows();
+    measureEnteredRows = false;
+    staticPrependAnchor = undefined;
     unmeasuredRows.clear();
   });
 
@@ -472,6 +696,10 @@ export function createChatVirtualizer<TScrollElement extends Element, TItemEleme
     getTotalSize: totalSize,
     isVirtualized: virtualized,
     measureElement: (element) => {
+      if (!untrack(virtualized)) {
+        if (!element && virtualizer.elementsCache.size > 0) pruneDisconnectedElements();
+        return;
+      }
       if (!element) {
         pruneDisconnectedElements();
         return;
@@ -482,12 +710,42 @@ export function createChatVirtualizer<TScrollElement extends Element, TItemEleme
       queueMicrotask(measureNewRows);
     },
     scrollMargin: options.scrollMargin,
-    itemStart: (index) => virtualizer.measurementsCache[index]?.start,
+    itemStart: (index) => {
+      if (untrack(virtualized)) return virtualizer.measurementsCache[index]?.start;
+      if (index < 0 || index >= untrack(options.count)) return undefined;
+      const element = options.getScrollElement();
+      const row = element?.querySelector<HTMLElement>(`.virtual-chat-row[data-index="${index}"]`);
+      if (element && row) {
+        return Math.max(0, row.getBoundingClientRect().top - element.getBoundingClientRect().top + element.scrollTop);
+      }
+      return untrack(options.scrollMargin) + index * options.estimateSize(index);
+    },
     scrollToIndex: (index, scroll) =>
-      drawAllRows(() =>
-        virtualizer.scrollToIndex(index, { align: "start", behavior: scroll?.smooth ? "smooth" : "auto" }),
-      ),
-    scrollToOffset: (offset) => virtualizer.scrollToOffset(offset, { align: "start", behavior: "auto" }),
+      drawAllRows(() => {
+        if (!untrack(virtualized)) {
+          const element = options.getScrollElement();
+          const row = element?.querySelector<HTMLElement>(`.virtual-chat-row[data-index="${index}"]`);
+          if (element && row && typeof element.scrollTo === "function") {
+            const top = row.getBoundingClientRect().top - element.getBoundingClientRect().top + element.scrollTop;
+            element.scrollTo({ top: Math.max(0, top), behavior: scroll?.smooth ? "smooth" : "auto" });
+            return;
+          }
+        }
+        if (scroll?.smooth) smoothJumpPending = true;
+        virtualizer.scrollToIndex(index, { align: "start", behavior: scroll?.smooth ? "smooth" : "auto" });
+        restartPendingSettle();
+      }),
+    scrollToOffset: (offset) => {
+      if (!untrack(virtualized)) {
+        const element = options.getScrollElement();
+        if (element && typeof element.scrollTo === "function") {
+          element.scrollTo({ top: Math.max(0, offset), behavior: "auto" });
+          return;
+        }
+      }
+      virtualizer.scrollToOffset(offset, { align: "start", behavior: "auto" });
+      restartPendingSettle();
+    },
     firstDrawnIndex: () => drawFrom,
     drawAllRows: () => drawAllRows(),
     noteOpeningScrollWrite: () => {
@@ -522,6 +780,7 @@ export function calculateChatScrollMargin(
 }
 
 function withKeptIndexes(drawn: number[], kept: readonly number[], count: number): number[] {
+  if (kept.length === 0) return drawn;
   const added = new Set(kept.filter((index) => index >= 0 && index < count && !drawn.includes(index)));
   return added.size === 0 ? drawn : [...drawn, ...added].sort((left, right) => left - right);
 }

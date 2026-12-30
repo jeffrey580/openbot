@@ -1791,7 +1791,7 @@ export const messages = {
   "marketplace.plugin.mercury.prompt.receipts": "Bu ay hangi işlemlerin fişi veya notu eksik?",
   "marketplace.plugin.metaAds.tagline": "Facebook ve Instagram reklam kampanyaları",
   "marketplace.plugin.metaAds.description":
-    "Facebook “App inactive” gösteriyorsa hesabınız bu oturum açma uygulaması üzerinden bağlanamaz. Sunucu yöneticinize kuruluşunuzun onaylı bir Meta uygulaması olup olmadığını sorun. Erişim olduğunda ajanlar kampanya, reklam seti ve reklam sonuçlarını okuyabilir ve yönettiğiniz reklam hesaplarındaki kampanyalarda değişiklik taslakları hazırlayabilir.",
+    "Ajanlar kampanya, reklam seti ve reklam sonuçlarını okuyabilir ve yönettiğiniz reklam hesaplarındaki kampanyalarda değişiklik taslakları hazırlayabilir.",
   "marketplace.plugin.metaAds.app":
     "Kampanya raporlama ve kampanya yönetimi, tarayıcıyla oturum açarak Meta'nın MCP sunucusu üzerinden.",
   "marketplace.plugin.metaAds.prompt.performance":
@@ -2162,9 +2162,9 @@ export const messages = {
   "marketplace.plugin.searchatlas.prompt.lostRank": "Sitemin hangi anahtar kelimeleri bu hafta sıralamada geriledi?",
   "marketplace.plugin.searchatlas.prompt.audit": "Son site denetimimin en önemli sorunlarını özetle.",
   "marketplace.plugin.searchatlas.prompt.outline": "Yerel SEO hakkında bir blog yazısı için taslak hazırla.",
-  "marketplace.plugin.glimpse.tagline": "Google Trends ve arama hacmi",
+  "marketplace.plugin.glimpse.tagline": "Google Trends ve tahmini arama hacimleri",
   "marketplace.plugin.glimpse.description":
-    "Glimpse ile ajanlar anahtar kelimeleri karşılaştırabilir, mevsimsel eğilimleri belirleyebilir ve ülkelere göre arama hacmini tahmin edebilir. Tarayıcınızdan oturum açın. Ücretsiz kullanım sınırlıdır ve ücretli istekler varsayılan olarak kapalıdır.",
+    "Google Trends verileri ve tahmini toplam arama sayılarıyla anahtar kelimeleri karşılaştırın, mevsimsel eğilimleri analiz edin ve talebi izleyin. Dünya genelinde veya ülke bazında beş yıllık geçmiş verileri inceleyin. Tarayıcınızdan oturum açın. Ücretsiz kullanım sınırlıdır ve ücretli istekler varsayılan olarak kapalıdır.",
   "marketplace.plugin.glimpse.app": "Glimpse ile arama ilgisini ve tahmini arama hacmini inceleyin.",
   "marketplace.plugin.glimpse.prompt.coffee": "ABD’de kahveye yönelik arama ilgisi ne zaman zirveye ulaşıyor?",
   "marketplace.plugin.glimpse.prompt.pickleball":
@@ -2728,7 +2728,8 @@ export const messages = {
   "marketplace.skills.library.deleteDescription":
     "Bu beceriyi beceri kitaplığından siler. Ona sahip ajanlar da onu kaybeder.",
   "marketplace.skills.library.confirmTitle": '"{name}" silinsin mi?',
-  "marketplace.skills.library.confirmDescription": "Bu, beceriyi beceri kitaplığından siler. Geri alınamaz.",
+  "marketplace.skills.library.confirmDescription":
+    "Bu, beceriyi beceri kitaplığından siler. İş akışı sohbetinde varsa o da kaybeder. Geri alınamaz.",
   "marketplace.skills.library.confirm": "Beceriyi sil",
   "marketplace.skills.library.removedFrom": { one: "{count} ajandan kaldırılır", other: "{count} ajandan kaldırılır" },
   "marketplace.skills.library.unused": "Hiçbir ajanda değil",
@@ -2741,7 +2742,7 @@ export const messages = {
     other: "{count} beceri silinsin mi?",
   },
   "marketplace.skills.library.confirmManyDescription":
-    "Hiçbir ajanda bu beceriler yok. Bu, onları beceri kitaplığından siler. Geri alınamaz.",
+    "Bu, bu becerileri beceri kitaplığından siler. İş akışı sohbetinde bunlardan biri varsa o da kaybeder. Geri alınamaz.",
   "marketplace.skills.library.confirmMany": {
     one: "{count} beceriyi kaldır",
     other: "{count} beceriyi kaldır",

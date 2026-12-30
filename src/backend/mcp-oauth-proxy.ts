@@ -13,6 +13,7 @@ import { type DynamicRecord, isDynamicRecord, isString } from "@openbot/contract
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, redactPostText, registerSecretValue, toLogValue } from "@openbot/logging";
 import { Effect, Semaphore } from "effect";
+import { Agent } from "undici";
 import { runCauseEffect } from "./effect-boundary";
 import { isGooglePolicyRefusal, type McpToolMeter } from "./google-mcp-usage";
 import {
@@ -74,6 +75,7 @@ const MAX_BUFFERED_BYTES = 2 * MAX_BODY_BYTES;
 const BODY_COPIES_IN_MEMORY = 2;
 const UNCOUNTED_BODY_BYTES = 64 * 1024;
 const CALL_IDLE_MS = 5 * 60_000;
+const withoutTimeLimits = new Agent({ headersTimeout: 0, bodyTimeout: 0 });
 const MIN_UPLOAD_BYTES_PER_SECOND = 128 * 1024;
 const OTHER_HEADER_TIMEOUT_MS = 30_000;
 const MAX_REDIRECTS = 3;
@@ -136,13 +138,12 @@ export interface McpOAuthProxyOptions {
 export interface McpApprovalPrompt {
   origin: McpCallOrigin;
   serverName: string;
-  serverUrl: string;
   tool: string;
   message: string;
   requestedSchema: DynamicRecord;
 }
 
-type McpApprovalHandler = (
+export type McpApprovalHandler = (
   agentKey: string,
   prompt: McpApprovalPrompt,
   signal: AbortSignal,
@@ -822,7 +823,6 @@ export class McpOAuthProxy {
           {
             origin: approval.origin,
             serverName: target.name?.trim() || new URL(target.url).hostname,
-            serverUrl: target.url,
             tool: call.name,
             message: form.message,
             requestedSchema: form.requestedSchema,
@@ -1071,18 +1071,21 @@ export const sendToMcpServer = Effect.fn("McpOAuthProxy.sendToServer")(function*
   body: Buffer<ArrayBuffer> | null,
   controller: AbortController,
   idleMs = CALL_IDLE_MS,
+  followCrossOriginRedirects = false,
 ): Effect.fn.Return<Response, McpOperationError> {
   const origin = new URL(address).origin;
   let url = new URL(address);
   url.hash = "";
+  let currentHeaders = headers;
   for (let hop = 0; ; hop += 1) {
     const answer = yield* upstreamFetch(
       url,
       {
         method,
-        headers,
+        headers: currentHeaders,
         ...(body ? { body } : {}),
         ...(body && body.length > UNCOUNTED_BODY_BYTES ? { dispatcher: withoutHeaderLimit } : {}),
+        ...(idleMs > CALL_IDLE_MS ? { dispatcher: withoutTimeLimits } : {}),
         redirect: "manual",
       },
       controller,
@@ -1091,12 +1094,24 @@ export const sendToMcpServer = Effect.fn("McpOAuthProxy.sendToServer")(function*
     if (answer.status < 300 || answer.status >= 400) return answer;
     yield* discard(answer);
     const location = answer.headers.get("location");
+    const preservesMethod = answer.status === 307 || answer.status === 308;
+    const allowsGetRedirect =
+      followCrossOriginRedirects && method === "GET" && (answer.status === 301 || answer.status === 302);
     const next =
-      location && (answer.status === 307 || answer.status === 308) && URL.canParse(location, url)
-        ? new URL(location, url)
-        : null;
-    if (!next || next.origin !== origin || hop >= MAX_REDIRECTS)
+      location && (preservesMethod || allowsGetRedirect) && URL.canParse(location, url) ? new URL(location, url) : null;
+    const httpProtocol = next !== null && (next.protocol === "http:" || next.protocol === "https:");
+    const downgradesTls = next !== null && url.protocol === "https:" && next.protocol === "http:";
+    const allowedTarget =
+      next !== null && httpProtocol && !downgradesTls && (next.origin === origin || followCrossOriginRedirects);
+    if (!allowedTarget || hop >= MAX_REDIRECTS)
       return yield* new McpOperationError({ cause: new Error("The MCP server redirected to another address.") });
+    if (next.origin !== url.origin) {
+      const stripped = new Headers(currentHeaders);
+      stripped.delete("authorization");
+      stripped.delete("cookie");
+      stripped.delete("proxy-authorization");
+      currentHeaders = stripped;
+    }
     url = next;
   }
 });

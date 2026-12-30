@@ -9,9 +9,11 @@ import {
   clientComputerNeedsComputerUse,
   decodeClientComputerCommand,
 } from "@openbot/contracts/team-protocol/client-computer-v1";
-import { redactText } from "@openbot/logging";
+import { redactSecretsKeepingUnscanned, redactText } from "@openbot/logging";
 import { Effect, Schema } from "effect";
+import { capHeadTailText } from "../model-text-limit";
 import { type DynamicToolResult, isRecord } from "../protocol";
+import { LOST_BACKSLASHES_REASON, lostBackslashes } from "./lost-backslashes";
 
 export const USER_COMPUTER_TOOL = "user_computer";
 
@@ -36,6 +38,7 @@ export class ClientComputerFailed extends Schema.TaggedError<ClientComputerFaile
 }) {}
 
 export interface LostClientComputer {
+  id: string;
   name: string;
   lostAt: number;
 }
@@ -62,7 +65,7 @@ const NOT_REACHABLE_NOW = "This server cannot reach a computer of the person who
 
 const CHECK_SHARING = `Sharing can be off for this server, or the computer can be offline or have OpenBot closed. Tell the person: ${SHARING_STEPS} If it is already on, they can try again in a minute.`;
 
-const WAIT_FIRST = `The computer can come back by itself. Tell the person only this: keep OpenBot open on that computer and try again in about a minute. Do not tell them to change a setting now. When a later message from them still gives no computer, tell them: ${SHARING_STEPS}`;
+const WAIT_FIRST = `The computer can come back by itself. Tell the person only this: keep OpenBot open on that computer and try again in about a minute. Do not tell them to change a setting now. When a later message from them still does not reach that computer, tell them: ${SHARING_STEPS}`;
 
 const SAME_COMPUTER =
   "That section does not show for a server that runs on the same computer, because its agents already run there: when the person means the computer that runs you, use your own shell, files and browser for it, with no sharing. When you do not know which computer they mean, ask. Do not try another way to reach another computer.";
@@ -103,25 +106,74 @@ function lostAgo(lostAt: number, now: number): string {
   return hours < 48 ? `${hours} h ago` : `${Math.floor(hours / 24)} days ago`;
 }
 
-function notReachable(computer: ClientComputer | null, memberId: string | undefined): string {
-  if (!computer || memberId === undefined || computer.computers(memberId).length > 0)
-    return `${NOT_REACHABLE_NOW} ${CHECK_SHARING} ${SAME_COMPUTER}`;
+function lostNames(lost: readonly LostClientComputer[], now: number): string {
+  return lost.map(({ name, lostAt }) => `"${name}" ${lostAgo(lostAt, now)}`).join(", ");
+}
+
+function oneLost(lost: LostClientComputer, shared: readonly ClientComputerInfo[]): string {
+  const now = Date.now();
+  return `The person shared "${lost.name}" before, and the server lost it ${lostAgo(lost.lostAt, now)}. ${now - lost.lostAt < RECENT_LOSS_MS ? WAIT_FIRST : CHECK_SHARING} Do not use another computer in its place unless the person asks for that. The shared computers now are ${computerNames(shared)}.`;
+}
+
+function notReachable(computer: ClientComputer | null, memberId: string | undefined, targetId?: string): string {
+  if (!computer || memberId === undefined) return `${NOT_REACHABLE_NOW} ${CHECK_SHARING} ${SAME_COMPUTER}`;
+  const shared = computer.computers(memberId);
+  if (shared.length > 0) {
+    const target = computer.lostComputers(memberId).find(({ id }) => id === targetId);
+    return target ? oneLost(target, shared) : `${NOT_REACHABLE_NOW} ${CHECK_SHARING} ${SAME_COMPUTER}`;
+  }
   const lost = computer.lostComputers(memberId).slice(0, SHOWN_LOST_COMPUTERS);
   if (lost.length === 0) return `${NOT_REACHABLE_NOW} ${NOT_SEEN} ${CHECK_SHARING} ${SAME_COMPUTER}`;
   const now = Date.now();
-  const names = lost.map(({ name, lostAt }) => `"${name}" ${lostAgo(lostAt, now)}`).join(", ");
+  const names = lostNames(lost, now);
   const recent = lost.some(({ lostAt }) => now - lostAt < RECENT_LOSS_MS);
   return `${NOT_REACHABLE_NOW} This person shared a computer before, and the server lost it: ${names}. ${recent ? WAIT_FIRST : CHECK_SHARING} ${SAME_COMPUTER}`;
 }
 
-function failureReason(code: ClientComputerFailureCode, computer: ClientComputer, memberId: string, name: string) {
-  if (code === "not-shared") return notReachable(computer, memberId);
-  return code === "timeout" ? noAnswer(name) : FAILURES[code];
+function failureReason(
+  code: ClientComputerFailureCode,
+  computer: ClientComputer,
+  memberId: string,
+  target: ClientComputerInfo,
+) {
+  if (code === "not-shared") return notReachable(computer, memberId, target.id);
+  return code === "timeout" ? noAnswer(target.name) : FAILURES[code];
 }
 
-function failureText(error: ClientComputerFailed, computer: ClientComputer, memberId: string, name: string): string {
-  const reason = failureReason(error.code, computer, memberId, name);
+function failureText(
+  error: ClientComputerFailed,
+  computer: ClientComputer,
+  memberId: string,
+  target: ClientComputerInfo,
+): string {
+  const reason = failureReason(error.code, computer, memberId, target);
   return error.message ? `${reason} ${redactText(error.message)}` : reason;
+}
+
+const LOST_PATH = `Nothing was done on the person's computer: ${LOST_BACKSLASHES_REASON}, and call the tool again.`;
+
+const HIDDEN_CHARACTER =
+  "The command or text holds an invisible control character. Usually a script string changed a single backslash: write a path with forward slashes, such as C:/Users/…, and write each other backslash twice. Then call the tool again.";
+
+function pathArgument(args: DynamicRecord): string | null {
+  if (args.action === "run") return optionalText(args.cwd);
+  if (args.action === "read_file" || args.action === "write_file" || args.action === "list_directory")
+    return optionalText(args.path);
+  if (args.action !== "open") return null;
+  const target = optionalText(args.target);
+  return target === null || /^(?:https?|mailto):/iu.test(target) ? null : target;
+}
+
+function losesPath(args: unknown, target: ClientComputerInfo | string): boolean {
+  if (!isRecord(args) || isString(target) || target.platform !== "win32") return false;
+  const path = pathArgument(args);
+  return path !== null && lostBackslashes(path);
+}
+
+function refusedHiddenCharacter(error: ClientComputerFailed, command: ClientComputerCommand): boolean {
+  if (!error.message.includes("no invisible control or format characters")) return false;
+  const text = command.kind === "run" ? command.command : command.kind === "write_file" ? command.text : "";
+  return /[^\P{Cc}\t\n\r]/u.test(text);
 }
 
 function failure(text: string): DynamicToolResult {
@@ -189,11 +241,15 @@ const VISIBLE_TEXT = "Text must not hold NUL or invisible format characters, suc
 
 const PLATFORM_NAMES = { darwin: "macOS", win32: "Windows", linux: "Linux" } as const;
 
+function shownHome(computer: ClientComputerInfo): string {
+  return computer.platform === "win32" ? computer.home.replaceAll("\\", "/") : computer.home;
+}
+
 function describedComputer(computer: ClientComputerInfo): string {
   const access =
     computer.access === "full" ? "full access" : "asks the person before each action unless they always allowed you";
   const computerUse = computer.computerUse ? ", Computer Use" : "";
-  return `"${computer.name}" (${PLATFORM_NAMES[computer.platform]}, home folder ${computer.home}, shell ${computer.shell}, ${access}${computerUse})`;
+  return `"${computer.name}" (${PLATFORM_NAMES[computer.platform]}, home folder ${shownHome(computer)}, shell ${computer.shell}, ${access}${computerUse})`;
 }
 
 function sameName(left: string, right: string): boolean {
@@ -205,7 +261,11 @@ function computerNames(computers: readonly ClientComputerInfo[]): string {
   return computers.map((computer) => `"${computer.name}"`).join(", ");
 }
 
-function chosenComputer(computers: readonly ClientComputerInfo[], machine: unknown): ClientComputerInfo | string {
+function chosenComputer(
+  computers: readonly ClientComputerInfo[],
+  lostComputers: readonly LostClientComputer[],
+  machine: unknown,
+): ClientComputerInfo | string {
   const wanted = optionalText(machine)?.trim();
   if (!wanted) {
     const [only] = computers;
@@ -218,11 +278,20 @@ function chosenComputer(computers: readonly ClientComputerInfo[], machine: unkno
   if (match && named.length === 1) return match;
   if (named.length > 1)
     return `More than one shared computer has the name "${wanted}". Give machine as one of these ids: ${named.map((computer) => computer.id).join(", ")}.`;
+  const lost =
+    lostComputers.find((computer) => computer.id === wanted) ??
+    lostComputers.find((computer) => sameName(computer.name, wanted));
+  if (lost) return oneLost(lost, computers);
   return `No shared computer has the name "${wanted}". The shared computers are ${computerNames(computers)}.`;
 }
 
-function machinesText(computers: readonly ClientComputerInfo[]): string {
-  return computers.map((computer) => `${describedComputer(computer)}, id ${computer.id}`).join("\n");
+function machinesText(computers: readonly ClientComputerInfo[], lostComputers: readonly LostClientComputer[]): string {
+  const shared = computers.map((computer) => `${describedComputer(computer)}, id ${computer.id}`).join("\n");
+  const lost = lostComputers
+    .filter(({ name }) => !computers.some((computer) => sameName(computer.name, name)))
+    .slice(0, SHOWN_LOST_COMPUTERS);
+  if (lost.length === 0) return shared;
+  return `${shared}\nNot available now, because the server lost them: ${lostNames(lost, Date.now())}. When the person means one of these, give its name as machine in the next call: the answer says what to do.`;
 }
 
 function userComputerCommand(args: unknown): ClientComputerCommand | string {
@@ -243,11 +312,34 @@ function userComputerCommand(args: unknown): ClientComputerCommand | string {
   }
 }
 
+const USER_COMPUTER_TEXT_MAX_CHARS = 32_000;
+
+function boundedComputerText(raw: string): string {
+  const redacted = redactSecretsKeepingUnscanned(raw);
+  if (redacted.length <= USER_COMPUTER_TEXT_MAX_CHARS) return redacted;
+  const hint = `\n[Output truncated on host from ${redacted.length} chars; filter with head/tail/grep or read a smaller slice.]`;
+  return `${capHeadTailText(redacted, USER_COMPUTER_TEXT_MAX_CHARS - hint.length)}${hint}`;
+}
+
 function resultItems(result: ClientComputerResult): DynamicToolResult["contentItems"] {
   return [
-    ...(result.text ? [{ type: "inputText" as const, text: result.text }] : []),
+    ...(result.text ? [{ type: "inputText" as const, text: boundedComputerText(result.text) }] : []),
     ...(result.image ? [{ type: "inputImage" as const, imageUrl: `data:image/jpeg;base64,${result.image}` }] : []),
   ];
+}
+
+function profileAccessStep(computer: ClientComputerInfo): string {
+  return `OpenBot runs the driver on "${computer.name}", and its access to signed-in browser profiles is off there. Do not follow advice to stop or configure cua-driver or to run cua-driver grant, and do not try again yet. Ask the person to open the main OpenBot window on "${computer.name}" and turn on "${PROFILE_ACCESS_SWITCH}" in Settings > Computer Use. If that switch is not there, OpenBot on "${computer.name}" is older than version 0.93.0: ask the person to update it there in Settings > Updates. The switch is on by default after the update. Never turn it on yourself. When the person says that it is on, call list_windows again and then browser_prepare one more time.`;
+}
+
+function withProfileAccessStep(
+  computer: ClientComputerInfo,
+  command: ClientComputerCommand,
+  result: ClientComputerResult,
+): ClientComputerResult {
+  if (command.kind !== "computer_use" || command.tool !== "browser_prepare") return result;
+  if (!PROFILE_ACCESS_OFF.test(result.text) || result.text.includes(PROFILE_ACCESS_SWITCH)) return result;
+  return { ...result, text: `${result.text}\n${profileAccessStep(computer)}` };
 }
 
 function renameCheck(
@@ -265,12 +357,17 @@ function renameCheck(
   return null;
 }
 
+const PROFILE_ACCESS_SWITCH = "Use signed-in browser profiles";
+const PROFILE_ACCESS_OFF = /launch_grant_required|(?:requires|needs) --grant existing-profile/u;
+
 const COMPUTER_USE_NOTE = `Computer Use: action computer_tools once, then computer_use (tool, arguments); Chrome: get_browser_state (existing_profile only on request); user sees cursor and can stop you.`;
 
 export const WINDOWS_WEB_PAGE_WINDOW_RULE =
   "A msedgewebview2 window is often a page that another app shows in its own window: if a click there is refused or a reread shows no effect, take a new picture of that app's main window and, if it shows the item, click it there once by x,y (no element_token, delivery_mode foreground; allowed, do not ask), then reread.";
 
 const WINDOWS_COMPUTER_USE_TURN_NOTE = `Win: blank Chromium capture -> bring_to_front, retry twice; foreground run_steps <=5, delay_ms <=100, else bring_to_front. ${WINDOWS_WEB_PAGE_WINDOW_RULE}`;
+
+const WINDOWS_PATHS_NOTE = "Windows paths: use forward slashes (C:/Users/…); script strings lose single backslashes.";
 
 const MACOS_COMPUTER_USE_TURN_NOTE =
   "Mac: ax_window_unresolved/window_never_read -> get_window_state(include_accessibility_tree:false, include_screenshot:true).";
@@ -299,14 +396,14 @@ const lostComputerUse = Effect.fn("lostComputerUse")(function* (
   if (!computer.hadComputerUse(memberId, target.id)) return computerUseMissing(target);
   yield* computer.waitForComputerUse(memberId, target.id, longestWaitMs);
   const current = computer.computers(memberId).find((shared) => shared.id === target.id);
-  if (!current) return notReachable(computer, memberId);
+  if (!current) return notReachable(computer, memberId, target.id);
   return current.computerUse ? computerUseBack(current) : computerUseStopped(current);
 });
 
 function compactComputerSummary(computer: ClientComputerInfo): string {
   const access = computer.access === "full" ? "full" : "ask";
   const computerUse = computer.computerUse ? ", Computer Use" : "";
-  return `"${computer.name}" (${PLATFORM_NAMES[computer.platform]}, id ${computer.id}, home ${computer.home}, ${computer.shell}, ${access}${computerUse})`;
+  return `"${computer.name}" (${PLATFORM_NAMES[computer.platform]}, id ${computer.id}, home ${shownHome(computer)}, ${computer.shell}, ${access}${computerUse})`;
 }
 
 export const SHARED_COMPUTERS_CLEARED_NOTE =
@@ -338,6 +435,7 @@ export function userComputerTurnNote(
   const body = [
     shared,
     `Call openbot.tool_call "openbot.${USER_COMPUTER_TOOL}" (run, read_file, write_file, list_directory, open, screenshot, list_machines, rename_machine) for their machine; your shell/files/browser are on the server. Denied is final.`,
+    ...(computers.some((computer) => computer.platform === "win32") ? [WINDOWS_PATHS_NOTE] : []),
     ...(computers.some((computer) => computer.computerUse) ? [COMPUTER_USE_NOTE] : []),
     ...(computers.some((computer) => computer.computerUse && computer.platform === "win32")
       ? [WINDOWS_COMPUTER_USE_TURN_NOTE]
@@ -375,11 +473,13 @@ export const runUserComputerTool = Effect.fn("runUserComputerTool")(function* (
   const namesComputer = isRecord(args) && optionalText(args.machine) !== null;
   if (sentHere && computers.length === 0 && !namesComputer) return failure(SENT_HERE);
   if (memberId === undefined || computers.length === 0) return failure(notReachable(computer, memberId));
+  const lostComputers = computer.lostComputers(memberId);
   if (isRecord(args) && args.action === "list_machines")
-    return { success: true, contentItems: [{ type: "inputText", text: machinesText(computers) }] };
+    return { success: true, contentItems: [{ type: "inputText", text: machinesText(computers, lostComputers) }] };
   const command = userComputerCommand(args);
+  const target = chosenComputer(computers, lostComputers, isRecord(args) ? args.machine : undefined);
+  if (losesPath(args, target)) return failure(LOST_PATH);
   if (isString(command)) return failure(command);
-  const target = chosenComputer(computers, isRecord(args) ? args.machine : undefined);
   if (isString(target)) return failure(target);
   if (clientComputerNeedsComputerUse(command) && !target.computerUse)
     return failure(yield* lostComputerUse(computer, memberId, target, longestWaitMs));
@@ -393,11 +493,12 @@ export const runUserComputerTool = Effect.fn("runUserComputerTool")(function* (
   return yield* computer.call(memberId, target.id, agent, command).pipe(
     Effect.raceFirst(waitLine),
     Effect.map((result): DynamicToolResult => {
-      const items = resultItems(result);
+      const items = resultItems(withProfileAccessStep(target, command, result));
       return { success: true, contentItems: items.length ? items : [{ type: "inputText", text: "Done." }] };
     }),
-    Effect.catchTag("ClientComputerFailed", (error) =>
-      Effect.succeed(failure(failureText(error, computer, memberId, target.name))),
-    ),
+    Effect.catchTag("ClientComputerFailed", (error) => {
+      const text = failureText(error, computer, memberId, target);
+      return Effect.succeed(failure(refusedHiddenCharacter(error, command) ? `${HIDDEN_CHARACTER} ${text}` : text));
+    }),
   );
 });

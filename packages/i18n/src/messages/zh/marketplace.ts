@@ -1512,7 +1512,7 @@ export const messages = {
   "marketplace.plugin.mercury.prompt.receipts": "本月哪些交易缺少收据或备注？",
   "marketplace.plugin.metaAds.tagline": "Facebook 和 Instagram 广告活动",
   "marketplace.plugin.metaAds.description":
-    "如果 Facebook 显示“App inactive”，则你的账户无法通过此登录应用连接。请询问你的服务器管理员，你的组织是否有获得批准的 Meta 应用。获得访问权限后，助手可以读取广告活动、广告组和广告的结果，并起草你所管理的广告账户中广告活动的修改。",
+    "助手可以读取广告活动、广告组和广告的结果，并起草你所管理的广告账户中广告活动的修改。",
   "marketplace.plugin.metaAds.app": "通过 Meta 的 MCP 服务器，用浏览器登录后查看广告活动报告并管理广告活动。",
   "marketplace.plugin.metaAds.prompt.performance": "我的广告活动上周表现如何？显示花费、结果和单次结果成本。",
   "marketplace.plugin.metaAds.prompt.underperform": "本月哪些广告组的单次结果成本最高？",
@@ -1823,9 +1823,9 @@ export const messages = {
   "marketplace.plugin.searchatlas.prompt.lostRank": "这周我网站的哪些关键词排名下降了？",
   "marketplace.plugin.searchatlas.prompt.audit": "总结一下我最近一次网站审计中最主要的问题。",
   "marketplace.plugin.searchatlas.prompt.outline": "为一篇关于本地 SEO 的博客文章起草大纲。",
-  "marketplace.plugin.glimpse.tagline": "Google Trends 和搜索量",
+  "marketplace.plugin.glimpse.tagline": "Google Trends 和预估搜索量",
   "marketplace.plugin.glimpse.description":
-    "借助 Glimpse，智能体可以比较关键词、识别季节性规律，并按国家或地区估算搜索量。请通过浏览器登录。免费使用有额度限制，付费请求默认关闭。",
+    "利用 Google Trends 数据和预估搜索总次数比较关键词、分析季节性规律并跟踪需求变化。查看全球或单个国家过去五年的历史数据。请通过浏览器登录。免费使用有额度限制，付费请求默认关闭。",
   "marketplace.plugin.glimpse.app": "使用 Glimpse 查看搜索热度和预估搜索量。",
   "marketplace.plugin.glimpse.prompt.coffee": "美国的咖啡搜索热度什么时候最高？",
   "marketplace.plugin.glimpse.prompt.pickleball": "过去五年，全球匹克球搜索热度有何变化？",
@@ -2282,7 +2282,8 @@ export const messages = {
   "marketplace.skills.library.deleteTitle": "从技能库删除",
   "marketplace.skills.library.deleteDescription": "从技能库删除此技能。拥有它的助手也会失去它。",
   "marketplace.skills.library.confirmTitle": "删除“{name}”？",
-  "marketplace.skills.library.confirmDescription": "此操作会从技能库删除该技能，且无法撤销。",
+  "marketplace.skills.library.confirmDescription":
+    "此操作会从技能库删除该技能。如果工作流聊天拥有该技能，也会失去它。此操作无法撤销。",
   "marketplace.skills.library.confirm": "删除技能",
   "marketplace.skills.library.removedFrom": { one: "将从 {count} 个助手移除", other: "将从 {count} 个助手移除" },
   "marketplace.skills.library.unused": "不在任何助手上",
@@ -2291,7 +2292,8 @@ export const messages = {
   "marketplace.skills.library.select": "选择 {name}",
   "marketplace.skills.library.toDelete": "要删除的技能",
   "marketplace.skills.library.confirmManyTitle": { one: "删除 {count} 个技能？", other: "删除 {count} 个技能？" },
-  "marketplace.skills.library.confirmManyDescription": "没有助手拥有这些技能。此操作会从技能库删除它们，且无法撤销。",
+  "marketplace.skills.library.confirmManyDescription":
+    "此操作会从技能库删除这些技能。如果工作流聊天拥有其中的技能，也会失去它。此操作无法撤销。",
   "marketplace.skills.library.confirmMany": {
     other: "删除 {count} 项技能",
   },

@@ -24,9 +24,13 @@ import {
   HostedServerService,
   type HostedServerServiceOptions,
 } from "./hosted-server-service";
+import type { LicenseServiceOptions } from "./license-service";
 import { parseLicenseTrialEnd } from "./license-service";
+import { mailGuardFor } from "./mail-guard";
+import { mailDomainTypo } from "./mail-typo";
 import type { RemoteFailure } from "./remote-control-plane";
 import { serverWalletCache } from "./server-wallet-cache";
+import { SessionCache } from "./session-cache";
 import { sessionTruth } from "./session-truth";
 import type { SmtpFailure } from "./smtp-email-delivery";
 import type { WorkerBindings } from "./types";
@@ -53,13 +57,19 @@ export type HostedBillingBindings = HostedServerBindings &
       | "BILLING_OBJECT_COMPARE_SAMPLE"
       | "TRUTH_COUNTERS"
       | "TRUTH_COUNTER_SINK"
+      | "TRUTH_LOCAL_CACHE"
+      | "TRUTH_LOCAL_CACHE_TTL_S"
       | "SESSION_TRUTH_MODE"
       | "SESSION_TRUTH_SOURCE"
       | "SESSION_TRUTH_COMPARE_SAMPLE"
       | "SESSION_TRUTH_SWEEP_USERS"
+      | "SESSION_FEED_SHARED"
       | "SERVER_WALLET_CACHE"
       | "HOST_DB"
       | "HOST_D1_MODE"
+      | "SITE_REPORT_HASH_SECRET"
+      | "TURNSTILE_SITE_KEY"
+      | "TURNSTILE_SECRET_KEY"
     >
   >;
 
@@ -68,6 +78,8 @@ export function createHostedBilling(
   options: Pick<HostedServerServiceOptions, "removeHost" | "developerKey" | "flushSessionRevocations"> & {
     planChanged: (hostId: string) => Effect.Effect<void, RemoteFailure>;
     licenseChanged: (userId: string) => Effect.Effect<void, RemoteFailure>;
+    seatChanged: (userId: string) => Effect.Effect<void, RemoteFailure>;
+    personRemoved?: LicenseServiceOptions["onPersonRemoved"];
     schedule: (work: Effect.Effect<void>) => void;
     fetch?: (input: string, init: RequestInit) => Promise<Response>;
     now?: () => number;
@@ -170,6 +182,9 @@ export function createHostedBilling(
         onServerRefunded: (refund) => hosting.deleteForRefund(refund),
         onCustomServerChanged: options.planChanged,
         onLicenseChanged: options.licenseChanged,
+        onSeatChanged: options.seatChanged,
+        ...(options.personRemoved ? { onPersonRemoved: options.personRemoved } : {}),
+        admitSeatEmail: (email) => admitSeatEmail(bindings, email, options.now?.() ?? Date.now()),
       })
     : null;
   const hosting = new HostedServerService(bindings, {
@@ -179,11 +194,19 @@ export function createHostedBilling(
     billing,
     analytics,
     schedule: options.schedule,
+    sessionCache: new SessionCache(bindings.DB, bindings.SESSION_FEED_SHARED),
     sessionTruth: sessionTruth(bindings, options.schedule),
     ...(options.flushSessionRevocations ? { flushSessionRevocations: options.flushSessionRevocations } : {}),
     ...(options.fetch ? { fetch: options.fetch } : {}),
   });
   return { billing, hosting };
+}
+
+function admitSeatEmail(bindings: HostedBillingBindings, email: string, now: number): Effect.Effect<boolean> {
+  if (mailDomainTypo(email)?.known) return Effect.succeed(false);
+  return mailGuardFor(bindings)
+    .admitRecipient(email, now, "invitation")
+    .pipe(Effect.map((admission) => admission.kind === "allowed"));
 }
 
 function sendBillingEmail<Message>(

@@ -1834,7 +1834,7 @@ export const messages = {
   "marketplace.plugin.mercury.prompt.receipts": "今月の取引のうち、領収書やメモがないものはどれですか？",
   "marketplace.plugin.metaAds.tagline": "Facebook と Instagram の広告キャンペーン",
   "marketplace.plugin.metaAds.description":
-    "Facebook に「App inactive」と表示される場合、お使いのアカウントはこのサインイン用アプリでは接続できません。組織に承認済みの Meta アプリがあるか、サーバー管理者に確認してください。アクセスできると、エージェントはあなたが管理する広告アカウントで、キャンペーン、広告セット、広告の成果を読み取り、キャンペーンの変更を下書きできます。",
+    "エージェントはあなたが管理する広告アカウントで、キャンペーン、広告セット、広告の成果を読み取り、キャンペーンの変更を下書きできます。",
   "marketplace.plugin.metaAds.app":
     "キャンペーンのレポートとキャンペーンの管理を、ブラウザーでサインインする Meta の MCP サーバーで提供します。",
   "marketplace.plugin.metaAds.prompt.performance":
@@ -2216,9 +2216,9 @@ export const messages = {
   "marketplace.plugin.searchatlas.prompt.audit": "最新のサイト監査で、上位の課題をまとめてください。",
   "marketplace.plugin.searchatlas.prompt.outline":
     "ローカル SEO についてのブログ記事の、アウトラインを下書きしてください。",
-  "marketplace.plugin.glimpse.tagline": "Google Trends と検索ボリューム",
+  "marketplace.plugin.glimpse.tagline": "Google Trends と推定検索ボリューム",
   "marketplace.plugin.glimpse.description":
-    "Glimpse を使うと、エージェントはキーワードを比較し、季節ごとの傾向を把握して、国別の検索ボリュームを推定できます。ブラウザからログインしてください。無料での利用には上限があり、有料リクエストは初期設定で無効です。",
+    "Google Trends のデータと推定検索回数を使って、キーワードを比較し、季節性を分析し、需要の変化を追跡できます。世界全体または国別に過去5年分のデータを確認できます。ブラウザーからサインインしてください。無料利用には上限があり、有料リクエストは初期設定で無効になっています。",
   "marketplace.plugin.glimpse.app": "Glimpse で検索の関心度と推定検索ボリュームを調べます。",
   "marketplace.plugin.glimpse.prompt.coffee": "米国でコーヒーの検索関心度が最も高くなるのはいつですか？",
   "marketplace.plugin.glimpse.prompt.pickleball": "過去5年間で、世界のピックルボールの検索関心度はどう変化しましたか？",
@@ -2789,7 +2789,8 @@ export const messages = {
   "marketplace.skills.library.deleteDescription":
     "このスキルをスキルライブラリから削除します。このスキルを持つエージェントからもなくなります。",
   "marketplace.skills.library.confirmTitle": "「{name}」を削除しますか？",
-  "marketplace.skills.library.confirmDescription": "スキルをスキルライブラリから削除します。元に戻せません。",
+  "marketplace.skills.library.confirmDescription":
+    "スキルをスキルライブラリから削除します。ワークフローのチャットにある場合は、そこからも削除されます。元に戻せません。",
   "marketplace.skills.library.confirm": "スキルを削除",
   "marketplace.skills.library.removedFrom": { other: "エージェント {count} 件から削除" },
   "marketplace.skills.library.unused": "どのエージェントにもない",
@@ -2799,7 +2800,7 @@ export const messages = {
   "marketplace.skills.library.toDelete": "削除するスキル",
   "marketplace.skills.library.confirmManyTitle": { other: "{count} 件のスキルを削除しますか？" },
   "marketplace.skills.library.confirmManyDescription":
-    "これらのスキルを持つエージェントはありません。スキルライブラリから削除します。元に戻せません。",
+    "これらのスキルをスキルライブラリから削除します。ワークフローのチャットにあるスキルは、そこからも削除されます。元に戻せません。",
   "marketplace.skills.library.confirmMany": { other: "{count} 件のスキルを削除" },
 
   "marketplace.notice.agentAdded": "{name} を追加しました。",

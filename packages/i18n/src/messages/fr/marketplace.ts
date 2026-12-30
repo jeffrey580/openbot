@@ -1919,7 +1919,7 @@ export const messages = {
     "À quelles transactions de ce mois-ci manque-t-il un justificatif ou une note ?",
   "marketplace.plugin.metaAds.tagline": "Campagnes publicitaires Facebook et Instagram",
   "marketplace.plugin.metaAds.description":
-    "Si Facebook affiche « App inactive », votre compte ne peut pas se connecter par cette app de connexion. Demandez à l’administrateur de votre serveur si votre organisation dispose d’une app Meta approuvée. Avec l’accès, les agents peuvent lire les résultats des campagnes, des ensembles de publicités et des publicités, et rédiger des modifications de campagnes dans les comptes publicitaires que vous gérez.",
+    "Les agents peuvent lire les résultats des campagnes, des ensembles de publicités et des publicités, et rédiger des modifications de campagnes dans les comptes publicitaires que vous gérez.",
   "marketplace.plugin.metaAds.app":
     "Rapports de campagnes et gestion des campagnes, via le serveur MCP de Meta, avec connexion par navigateur.",
   "marketplace.plugin.metaAds.prompt.performance":
@@ -2321,9 +2321,9 @@ export const messages = {
   "marketplace.plugin.searchatlas.prompt.lostRank": "Quels mots-clés de mon site ont perdu des places cette semaine ?",
   "marketplace.plugin.searchatlas.prompt.audit": "Résumez les principaux problèmes de mon dernier audit de site.",
   "marketplace.plugin.searchatlas.prompt.outline": "Rédigez un plan pour un article de blog sur le SEO local.",
-  "marketplace.plugin.glimpse.tagline": "Google Trends et volume de recherche",
+  "marketplace.plugin.glimpse.tagline": "Google Trends et volumes de recherche estimés",
   "marketplace.plugin.glimpse.description":
-    "Glimpse permet aux agents de comparer des mots-clés, de repérer les tendances saisonnières et d’estimer les volumes de recherche par pays. Connectez-vous dans votre navigateur. L’utilisation gratuite est limitée et les requêtes payantes sont désactivées par défaut.",
+    "Comparez les mots-clés, analysez la saisonnalité et suivez la demande à partir des données de Google Trends et des estimations du nombre total de recherches. Explorez cinq ans de données historiques à l’échelle mondiale ou par pays. Connectez-vous dans votre navigateur. L’utilisation gratuite est limitée et les requêtes payantes sont désactivées par défaut.",
   "marketplace.plugin.glimpse.app":
     "Explorez l’intérêt pour un terme et les volumes de recherche estimés avec Glimpse.",
   "marketplace.plugin.glimpse.prompt.coffee":
@@ -2932,7 +2932,7 @@ export const messages = {
     "Supprime cette compétence de la bibliothèque de compétences. Les agents qui l’ont la perdent aussi.",
   "marketplace.skills.library.confirmTitle": "Supprimer « {name} » ?",
   "marketplace.skills.library.confirmDescription":
-    "La compétence est supprimée de la bibliothèque de compétences. Cette action est irréversible.",
+    "La compétence est supprimée de la bibliothèque de compétences. Si la discussion du workflow l’a, elle la perd aussi. Cette action est irréversible.",
   "marketplace.skills.library.confirm": "Supprimer la compétence",
   "marketplace.skills.library.removedFrom": { one: "Retirée de {count} agent", other: "Retirée de {count} agents" },
   "marketplace.skills.library.unused": "Sur aucun agent",
@@ -2945,7 +2945,7 @@ export const messages = {
     other: "Supprimer {count} compétences ?",
   },
   "marketplace.skills.library.confirmManyDescription":
-    "Aucun agent n’a ces compétences. Elles sont supprimées de la bibliothèque de compétences. Cette action est irréversible.",
+    "Ces compétences sont supprimées de la bibliothèque de compétences. Si la discussion du workflow en a une, elle la perd aussi. Cette action est irréversible.",
   "marketplace.skills.library.confirmMany": {
     one: "Supprimer {count} compétence",
     other: "Supprimer {count} compétences",
